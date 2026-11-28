@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { watchErrors, openApp, setTimes } from "./helpers.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The session-code tests need the lock; they are skipped in a build where
+// it is switched off, as in build19-session-code.spec.mjs.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const lockOff = /const GS_SESSION_LOCK_ENABLED = false/.test(fs.readFileSync(path.resolve(here, "../www/js/app.js"), "utf8"));
 
 /* Build 28: items from the build 27 review in Cindi's tracker (27.x). */
 
@@ -264,6 +272,7 @@ test("27.6: a new visitor on the demo link still gets the example times and goes
 });
 
 test("27.7 and 27.9: a right code that cannot be saved, or cannot be checked, says so instead of 'Unlocked' or 'did not match'", async ({ page }) => {
+  test.skip(lockOff, "lock switched off");
   await openApp(page, { locked: true });
   await page.locator("#sessionCodeModalBtn, #sessionCodeLater").first().waitFor();
   // 27.7: the code is right but the phone cannot save the unlock.
@@ -295,6 +304,7 @@ test("27.9: the code check itself reports 'unavailable' on a page that is not se
 });
 
 test("27.8: after a valid code with no crossing times, focus lands on a control that works and the message says what is needed", async ({ page }) => {
+  test.skip(lockOff, "lock switched off");
   await openApp(page, { locked: true });
   await page.locator("#sessionCodeModalInput").waitFor();
   await page.evaluate(() => { window.gsCodeCheck = async () => ({ id: "tester", ok: true }); document.getElementById("sessionCodeModalInput").value = "any"; });
@@ -306,6 +316,7 @@ test("27.8: after a valid code with no crossing times, focus lands on a control 
 });
 
 test("27.8: with crossing times set, focus still goes to the first activity", async ({ page }) => {
+  test.skip(lockOff, "lock switched off");
   await openApp(page, { locked: true, storage: { "om-clear-time": "4", "om-full-time": "8", "om-margin": "0.4" } });
   await page.locator("#sessionCodeModalInput").waitFor();
   await page.evaluate(() => { window.gsCodeCheck = async () => ({ id: "tester", ok: true }); document.getElementById("sessionCodeModalInput").value = "any"; });
