@@ -18,7 +18,8 @@ Asked for by Azizul after seeing build 33 on a phone.
   "Stevens Institute of Technology" are links (the developer's site, the lab's
   site, the university's site), and so are the two logos. A line under them
   says that they open in the browser and need the internet. The home page
-  links the lab and the university wherever it names them.
+  links the lab and the university in its footer, and its two logos are
+  links; the "Who makes it" text there names them without links.
 
 The automated tests for About were updated (five tests). Checked in a browser
 and in the iPhone simulator; not checked on a real phone.
