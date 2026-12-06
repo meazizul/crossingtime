@@ -8,6 +8,24 @@ than commit history. They are accurate to the day.
 
 ---
 
+## 2026-12-06 — on the App Store, a new home page, guides without the session code
+
+No change to the app itself: it is still build 32.
+
+- **CrossingTime is on the App Store**, as "CrossingTime Practice":
+  <https://apps.apple.com/app/id6819928642>. iPhone users no longer need
+  TestFlight.
+- **A new home page** at crossingtime.app: what the app is, the four
+  activities, accessibility, a part for O&M specialists, and one "Get the
+  app" section with the App Store, the Android download and the browser
+  version.
+- **The guides no longer describe a session code.** README, the install
+  guide, the participant guide, the app guide, How it works and the testing
+  checklist were updated, and the iPhone steps now use the App Store. The
+  PDF copies were regenerated.
+
+---
+
 ## 2026-12-05 (build 32) — no session code
 
 After the two SOMA/SWOMA sessions on 5 December 2026 the session code is

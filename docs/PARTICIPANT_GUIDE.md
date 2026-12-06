@@ -56,13 +56,6 @@ can play each sound as many times as you like.
 
 ---
 
-## 2b. The session code
-
-The first time you open the app it asks for your **session code**. The four
-practice parts open after you type the code your instructor gives you at the
-session, and they stay open from then on. Press **Later** to look around first: Help, Accessibility and your
-crossing times work without the code.
-
 ## 3. The most important thing
 
 In practice, you will hear **two sounds close together**:
@@ -82,7 +75,8 @@ That space is the lesson. It is not a number. It is a feeling of time.
 ## 4. Trying the app quickly
 
 First, get the app on your phone. The short guide **How to Get CrossingTime on
-Your Phone** explains it: on iPhone through TestFlight, on Android as a file.
+Your Phone** explains it: on iPhone from the App Store, where its name is
+**CrossingTime Practice**; on Android from Google Play or as a file.
 Your instructor has it.
 
 If your instructor sent you a setup link, open it now. It sets up the app for

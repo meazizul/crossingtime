@@ -15,8 +15,8 @@ npm run lan
 Open the printed `http://localhost:8000/` address.
 
 Then:
-1. On first run, enter the session code (or press **Later**), press
-   **I understand** on the O&M notice, then close the sound tutorial.
+1. On first run, press **I understand** on the O&M notice, then close the
+   sound tutorial.
 2. Home → **Instructor setup** → enter `4`, `8`, `0.4` → **Back**.
 3. Home → **Practice my timing**. Choose mode **Start → Halfway**.
 4. Press **BEGIN**, count "one-thousand-one … one-thousand-four", press **MARK**.
@@ -223,25 +223,18 @@ Enable iOS **Reduce Motion**.
 
 **Pass:** the button flash effect is suppressed; everything still functions.
 
-### D8 — The session code (build 19)
+### D8 — No session code (build 32)
 Fresh install (or clear the app's data). Open the app.
 
 **Pass:**
-- [ ] Home shows the Session code card; the four activity buttons are dimmed
-      and do nothing; Help, Accessibility, Instructor setup and Progress open
+- [ ] The app does not ask for a session code: no pop-up at start, and no
+      Session code card on Home
+- [ ] The four activity buttons on Home are not dimmed or locked by a code
 - [ ] A Siri phrase, an Android shortcut or a `gapsense://open/practice` link
-      lands on Home with the code field focused and a spoken prompt
-- [ ] A wrong code is announced and the field keeps focus
-- [ ] The right code unlocks: the pop-up closes, focus moves to the first
-      activity
-- [ ] Closing and reopening the app does not ask again; the unlock also
-      survives an update to a later build
-- [ ] An install updated from build 16, 17 or 18 asks once (the old code no
-      longer works)
-- [ ] A presentation code typed outside its session time says it works only
-      during its session
+      is not stopped by a code prompt
+- [ ] An install updated from an earlier build does not ask for a code either
 - [ ] A double tap on plain text never zooms the page (iPhone and Android)
-- [ ] Help, About says CrossingTime and build 19
+- [ ] Help, About says CrossingTime and build 32
 
 ### D9 — Verbosity and several students (build 20)
 
@@ -410,7 +403,7 @@ was discarded.)*
 Delete the app's data (or use a fresh browser profile) and open it.
 
 **Pass:**
-- [ ] While the phone is locked, the session code pop-up appears first (build 30); after the code or **Later**, "Before you start" appears: use with an O&M Specialist, not a replacement for instruction
+- [ ] No session code is asked for (build 32). "Before you start" appears: use with an O&M Specialist, not a replacement for instruction
 - [ ] Escape does not close it; **I understand** does, then the sound tutorial opens
 - [ ] Home shows the O&M line at the top
 - [ ] With VoiceOver, one swipe per activity reads "Practice my timing, Develop an accurate sense…, button"; there is no hidden "Home" heading

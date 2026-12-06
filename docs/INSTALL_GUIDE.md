@@ -10,42 +10,32 @@ aloud to you. Installing takes about two minutes.
 
 ## If you have an iPhone
 
-The app is shared through **TestFlight**. TestFlight is Apple's own app for
-trying apps before they are in the App Store. It is free and safe.
+The app is in the **App Store**. Its name there is **CrossingTime Practice**.
+It is free, and it installs like any other app.
 
-### Step 1. Get TestFlight
-
-1. Open the **App Store**.
-2. Search for **TestFlight**.
-3. Press **Get**. It is free.
-
-If you already have TestFlight, skip this step.
-
-### Step 2. Open the CrossingTime link
+### Step 1. Get the app
 
 The link is:
 
-**<https://testflight.apple.com/join/wYreYpF6>**
+**<https://apps.apple.com/app/id6819928642>**
 
 1. Open the link on your iPhone. You can tap it in a message or an email, or
-   type it into Safari.
-2. TestFlight opens and shows CrossingTime.
-3. Press **Accept**.
-4. Press **Install**.
-
-If you opened the link before you had TestFlight, open the link again now.
-Do not open TestFlight by itself: it shows **Redeem** and asks for an
-invitation code. You do not need an invitation, an email or a code to
-install CrossingTime. (The session code is a different thing: CrossingTime
-itself asks for it the first time you open it.)
+   type it into Safari. The App Store opens and shows CrossingTime Practice.
+   You can also open the **App Store** yourself and search for
+   **CrossingTime Practice**.
+2. Press **Get**.
+3. When it has installed, press **Open**.
 
 CrossingTime now appears on your home screen. Open it like any other app.
 
-### Step 3. Check vibration
+**Did you install it through TestFlight before?** Install the App Store
+version instead, with the steps above. A TestFlight copy stops working 90 days
+after it was installed.
 
-1. Open **CrossingTime**. If it asks for a session code, type the one you were
-   given and press **Unlock**, or press **Later**. Then it tells you the app is
-   for use with your O&M Specialist. Press **I understand**.
+### Step 2. Check vibration
+
+1. Open **CrossingTime**. It tells you the app is for use with your O&M
+   Specialist. Press **I understand**.
 2. Find the **person** button at the top of the screen. It opens
    **Accessibility**.
 3. **Vibrate on cue** is already on.
@@ -56,15 +46,10 @@ CrossingTime now appears on your home screen. Open it like any other app.
 
 - **The silent switch.** The app plays its sounds even when the side switch is
   on silent. If you hear nothing, check the volume buttons.
-- **The app expires after 90 days.** This is a TestFlight rule, not a fault.
-  If it stops opening, tap the link again and press **Install** again.
-- **Updates.** When a new version is ready, TestFlight tells you. Open TestFlight
-  and press **Update**. To check your version, open **Help** in the app and
-  read **About**.
+- **Updates.** Updates come through the App Store, like any other app. To
+  check your version, open **Help** in the app and read **About**.
 - **A link from your instructor.** If your instructor sends you a setup link,
   tap it. If it opens in Safari, choose **Open in the CrossingTime app**.
-- **TestFlight may ask for feedback.** You can ignore that. Your instructor will
-  ask you in person.
 
 ---
 
@@ -84,7 +69,8 @@ within a day. Then, on your phone, signed in to that Google account:
 If Google Play says you are not a tester yet, your email is not on the list
 yet. Ask your instructor.
 
-**Without Google Play.** The app also comes as a file,
+**Without Google Play.** The app also comes as a file, which is always the
+newest build:
 <https://github.com/meazizul/crossingtime/releases/latest/download/CrossingTime-android.apk>.
 Open the link on the phone, open the downloaded file, and press **Install**.
 If the phone says it is not allowed, press **Settings**, turn on **Allow from
@@ -95,16 +81,6 @@ person button and press **Test haptic pulse**.
 
 Android phones vary. If you get stuck, ask your instructor. It is a one-minute
 fix in person.
-
-**The session code.** The first time CrossingTime opens it asks for a
-session code. The four practice activities open after you type the code your
-instructor gives you at the session, and stay open after that. Press **Later** to look around first:
-Help, Accessibility and crossing times work without the code.
-
-**Coming soon: Google Play.** The app is being set up on Google Play. When
-your instructor sends you a Google Play link, tap it and press **Install**.
-Nothing to allow, nothing to download by hand, the same as any other app. Until
-then the file above is the way.
 
 ---
 
@@ -122,10 +98,17 @@ screen: press **Share**, then **Add to Home Screen**.
 
 ## Which version do I have, and how do I report a problem?
 
-Open the app, press **Help**, and read **About**. The current version is
-**build 18**. If it says an older build, update: on iPhone open TestFlight and
-press **Update**; on Android download the file above again and install it over
-the old one (your practice history stays); in a browser, reload the page.
+Open the app, press **Help**, and read **About**. It says which build you
+have. The newest build is listed here:
+<https://github.com/meazizul/crossingtime/blob/main/docs/CHANGELOG.md>
+
+If yours is older, update. On iPhone, open the App Store, find **CrossingTime
+Practice** and press **Update**. On Android, update in Google Play, or
+download the file above again and install it over the old one (your practice
+history stays). In a browser, reload the page.
+
+If the app asks for a session code, it is an older version: update it. The
+app no longer needs a code.
 
 If something goes wrong or is confusing, tell us. Either tell your instructor,
 or write it here (a free GitHub account is needed):

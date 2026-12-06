@@ -334,11 +334,6 @@ to three times, color schemes including yellow on black, high contrast, and
 screen-reader announcements. The app quietens the screen reader during playback
 on purpose, so it does not talk over the sounds.
 
-**The session code.** For conference sessions the app can be installed at
-home while the four practice activities stay closed until a short code,
-given out in the room, is typed once. It keeps people from practising alone
-before the session and needs no internet.
-
 **Self-voicing** reads the app's directions and results aloud, for people still
 learning VoiceOver or TalkBack. Separately, and for everyone, the app says
 "Replay" before every replay and describes the result and each replay in words

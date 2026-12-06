@@ -19,27 +19,28 @@ through ongoing collaboration with her. See [`NOTICE.md`](NOTICE.md).
 ## Install the app
 
 **One link, for everyone:** <https://crossingtime.app/>. It has a
-button for iPhone, a button for Android and a button for the browser version,
-with two short steps under each. Send that link; it never changes.
+button for iPhone, a button for Android and a button for the browser version.
+Send that link; it never changes.
 
 Behind the buttons:
 
-- **iPhone:** TestFlight, <https://testflight.apple.com/join/wYreYpF6>. Press
-  **Accept**, then **Install**. Already have it? Open TestFlight, press **Update**.
+- **iPhone:** the App Store, where its name is **CrossingTime Practice**:
+  <https://apps.apple.com/app/id6819928642>. Press **Get**. It is free, and
+  updates arrive like any other app. Installed through TestFlight before?
+  Install the App Store version instead; a TestFlight copy stops working 90
+  days after it was installed.
 - **Android:** the newest build,
   <https://github.com/meazizul/crossingtime/releases/latest/download/CrossingTime-android.apk>.
   Open the downloaded file, press **Install**, allow this source once if asked.
-  A Google Play version is in closed testing and will replace this step.
+  A Google Play version is in closed testing, by invitation.
 - **Browser:** <https://crossingtime.app/app/>. Everything works
   except vibration.
 
-**The session code.** The first time the app is opened it asks for a session
-code; the four practice activities open after it is typed, and the phone stays
-unlocked from then on. Everything else in the app works without it. Instructors running their own sessions: ask
-the team for the code.
+**No session code.** Since build 32 (5 December 2026) the app does not ask for
+a session code. If yours still does, it is an older version: update it.
 
 To check which build you have: open the app, **Help**, **About**. The newest
-build is listed in [`CHANGELOG.md`](CHANGELOG.md). Step-by-step help for each phone, written to be read aloud:
+build is listed in [`docs/CHANGELOG.md`](docs/CHANGELOG.md). Step-by-step help for each phone, written to be read aloud:
 [`docs/INSTALL_GUIDE.md`](docs/INSTALL_GUIDE.md).
 
 ## Test it and tell us what you find
@@ -203,8 +204,9 @@ constrained accordingly:
 
 ## Known limitations
 
-- **Not on the App Store or Play Store.** Distribution is TestFlight and a
-  direct APK. Store assets and listings are separate work.
+- **Not on Google Play for everyone yet.** The iPhone app is on the App
+  Store. The Android app is a direct download; its Google Play version is in
+  closed testing, by invitation.
 - **No device automation.** Browser tests exist (`cd ios-app && npm test`, 206
   Playwright tests in the installed Chrome) and cover the logic and the
   accessibility wiring; audio quality, haptics, VoiceOver and TalkBack still need
