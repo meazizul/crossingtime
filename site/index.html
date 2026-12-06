@@ -37,7 +37,7 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
     @media (min-width: 40rem) { body { font-size: 1.125rem; } }
     img { max-width: 100%; height: auto; }
     a { color: var(--accent-strong); text-underline-offset: 0.18em; }
@@ -50,21 +50,22 @@
     /* Top bar: on a phone the links sit behind a Menu button */
     .top { background: var(--surface); border-bottom: 1px solid var(--border); }
     .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.25rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
-    .brand { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.01em; }
-    .brand img { width: 40px; height: 40px; border-radius: 10px; }
-    .menu-btn { display: none; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 2px solid var(--border); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-    .menu-btn svg { width: 1.2em; height: 1.2em; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.01em; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    .menu-btn { display: none; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.3rem 0.8rem; border: 1.5px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .menu-btn svg { width: 1.15em; height: 1.15em; }
     .top nav { flex-basis: 100%; }
     .top nav ul { list-style: none; margin: 0; padding: 0.4rem 0 0.2rem; }
     .top nav a { display: flex; align-items: center; min-height: 3rem; color: var(--text); font-weight: 600; text-decoration: none; border-top: 1px solid var(--border); }
     .top nav a:hover { text-decoration: underline; }
-    @media (max-width: 22.5rem) { .top .wrap { gap: 0 0.5rem; } .brand { font-size: 1.1rem; gap: 0.5rem; } .brand img { width: 36px; height: 36px; } .menu-btn { padding: 0.4rem 0.7rem; } }
+    @media (max-width: 22.5rem) { .top .wrap { gap: 0 0.5rem; } .brand { font-size: 1.1rem; gap: 0.5rem; } .brand img { width: 34px; height: 34px; } }
     .js .menu-btn { display: inline-flex; }
     .js .top nav { display: none; }
     .js .top.open nav { display: block; }
     @media (min-width: 48rem) {
       .top .wrap { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-      .brand img { width: 44px; height: 44px; }
+      .brand { font-size: 1.3rem; gap: 0.7rem; }
+      .brand img { width: 44px; height: 44px; border-radius: 11px; }
       .js .menu-btn { display: none; }
       .top nav, .js .top nav { display: block; flex-basis: auto; }
       .top nav ul { display: flex; gap: 0 1.1rem; padding: 0; }
@@ -74,34 +75,44 @@
 
     /* Hero */
     .hero { background: linear-gradient(180deg, var(--tint), var(--bg)); }
-    .hero-main { display: grid; gap: 2rem; align-items: center; padding-top: 2rem; padding-bottom: 2rem; }
-    .eyebrow { margin: 0 0 0.6rem; color: var(--accent-strong); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.07em; text-transform: uppercase; }
-    h1 { font-size: clamp(1.9rem, 1.1rem + 3.6vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance; }
-    .lead { font-size: clamp(1.1rem, 1rem + 0.6vw, 1.3rem); line-height: 1.5; color: var(--muted); margin: 0 0 1.5rem; max-width: 38rem; }
-    .actions { display: grid; gap: 0.7rem; }
-    .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.4rem; padding: 0.8rem 1.3rem; border-radius: 14px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.1rem; line-height: 1.25; text-decoration: none; text-align: center; touch-action: manipulation; }
+    .hero-main { display: grid; gap: 1.75rem; align-items: center; padding-top: 1.75rem; padding-bottom: 1.75rem; }
+    .eyebrow { margin: 0 0 0.6rem; color: var(--accent-strong); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.07em; text-transform: uppercase; }
+    h1 { font-size: clamp(1.85rem, 1.1rem + 3.6vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 0.9rem; text-wrap: balance; }
+    .lead { font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.3rem); line-height: 1.5; color: var(--muted); margin: 0 0 1.35rem; max-width: 38rem; }
+    /* Buttons. On a phone: the main one across, the other two side by side. */
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .actions > :first-child { grid-column: 1 / -1; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.6rem 1rem; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1rem; line-height: 1.25; text-decoration: none; text-align: center; touch-action: manipulation; }
     .button:hover { filter: brightness(1.08); }
     .button.quiet { background: transparent; color: var(--accent-strong); }
     .button.quiet:hover { background: var(--tint); filter: none; }
     .button.wide { display: flex; width: 100%; }
-    .button svg { width: 1.3em; height: 1.3em; flex: none; }
-    .under { margin: 0.9rem 0 0; color: var(--muted); font-size: 1rem; }
-    .phone { margin: 0 auto; width: min(100%, 18.5rem); border: 10px solid var(--frame); border-radius: 2.6rem; overflow: hidden; background: var(--frame); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
-    .phone img { display: block; width: 100%; }
-    /* On a phone the screenshot is a short preview, not a full second screen */
-    .hero .phone { width: min(78%, 16rem); height: 19rem; border-bottom: 0; border-radius: 2.2rem 2.2rem 0 0; box-shadow: none; margin-bottom: -2rem; }
-    @media (min-width: 34rem) { .actions { display: flex; flex-wrap: wrap; } }
+    .button svg { width: 1.2em; height: 1.2em; flex: none; }
+    .actions .quiet { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.95rem; }
+    .under { margin: 0.8rem 0 0; color: var(--muted); font-size: 0.95rem; }
+    /* The screenshots are always shown whole, inside a phone frame. */
+    .phone { margin: 0 auto; width: min(66%, 15rem); border: 7px solid var(--frame); border-radius: 2rem; overflow: hidden; background: var(--frame); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2); }
+    .phone img { display: block; width: 100%; height: auto; }
+    @media (min-width: 34rem) {
+      .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+      .button { min-height: 3.1rem; padding: 0.65rem 1.25rem; font-size: 1.05rem; }
+      .actions .quiet { padding-left: 1.25rem; padding-right: 1.25rem; font-size: 1.05rem; }
+    }
     @media (min-width: 44rem) {
       .hero-main { grid-template-columns: 1.3fr 0.7fr; gap: 2rem; padding-top: 3rem; padding-bottom: 2.5rem; }
-      .hero .phone { width: min(100%, 15rem); height: auto; border-bottom: 10px solid var(--frame); border-radius: 2.4rem; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); margin-bottom: 0; }
+      .eyebrow { font-size: 0.85rem; }
+      .under { font-size: 1rem; }
+      .phone { width: min(100%, 15rem); border-width: 9px; border-radius: 2.4rem; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
     }
     @media (min-width: 60rem) {
       .hero-main { grid-template-columns: 1.25fr 0.75fr; gap: 2.5rem; padding-top: 4.5rem; padding-bottom: 3.5rem; }
-      .hero .phone { width: min(100%, 18.5rem); border-radius: 2.6rem; }
+      .button { min-height: 3.25rem; font-size: 1.1rem; }
+      .actions .quiet { font-size: 1.1rem; }
+      .phone { width: min(100%, 18rem); border-width: 10px; border-radius: 2.6rem; }
     }
 
     /* Facts */
-    .facts { list-style: none; margin: 0; padding: 0 0 1.5rem; display: grid; gap: 0.6rem; grid-template-columns: 1fr; position: relative; }
+    .facts { list-style: none; margin: 0; padding: 0.5rem 0 1.5rem; display: grid; gap: 0.6rem; grid-template-columns: 1fr; }
     .facts li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 0.95rem; }
     .facts strong { display: block; font-size: 1.05rem; line-height: 1.3; margin-bottom: 0.15rem; }
     .facts span { display: block; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
@@ -147,16 +158,14 @@
     .steps > li:nth-child(3) { border-left-color: var(--a3); }
     .steps > li:nth-child(4) { border-left-color: var(--a4); }
 
-    /* Split: text beside a screenshot. On a phone the text comes first and the picture is a short crop. */
+    /* Split: text beside a screenshot. On a phone the text comes first. */
     .split { display: grid; gap: 1.75rem; align-items: center; }
-    .split .phone { order: 2; width: min(100%, 20rem); border-width: 6px; border-radius: 1.4rem; box-shadow: none; }
-    .split .phone img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 52%; }
+    .split .phone { order: 2; }
     @media (min-width: 44rem) {
       .split { grid-template-columns: 0.62fr 1.38fr; gap: 2rem; }
-      .split .phone { order: 0; width: min(100%, 15rem); border-width: 10px; border-radius: 2.4rem; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
-      .split .phone img { aspect-ratio: auto; object-fit: fill; }
+      .split .phone { order: 0; }
     }
-    @media (min-width: 60rem) { .split { grid-template-columns: 0.7fr 1.3fr; gap: 2.5rem; } .split .phone { width: min(100%, 18.5rem); border-radius: 2.6rem; } }
+    @media (min-width: 60rem) { .split { grid-template-columns: 0.7fr 1.3fr; gap: 2.5rem; } }
     .checks { list-style: none; margin: 0; padding: 0; }
     .checks li { position: relative; padding: 0.55rem 0 0.55rem 2.1rem; border-top: 1px solid var(--border); }
     .checks li:first-child { border-top: 0; }
@@ -220,12 +229,12 @@
               Download on the App Store
             </a>
             <a class="button quiet" id="cta-android" href="#android">Get it for Android</a>
-            <a class="button quiet" href="app/">Open in your browser</a>
+            <a class="button quiet" href="app/">Open in browser</a>
           </div>
           <p class="under">Free. No account. Nothing leaves your phone.</p>
         </div>
         <div class="phone">
-          <picture><source type="image/webp" srcset="img/screen-home-440.webp 440w, img/screen-home-720.webp 720w" sizes="(min-width: 60rem) 17rem, 15rem" /><img src="img/screen-home.jpg" width="720" height="1564" decoding="async" alt="The CrossingTime Home screen on an iPhone. A notice says the app is for use under the guidance of an Orientation and Mobility Specialist. Below it are four numbered activities: Practice my timing, Comparison preparation, Comparison practice, and At the street." /></picture>
+          <picture><source type="image/webp" srcset="img/screen-home-440.webp 440w, img/screen-home-720.webp 720w" sizes="(min-width: 60rem) 17rem, 14rem" /><img src="img/screen-home.jpg" width="720" height="1564" decoding="async" alt="The CrossingTime Home screen on an iPhone. A notice says the app is for use under the guidance of an Orientation and Mobility Specialist. Below it are four numbered activities: Practice my timing, Comparison preparation, Comparison practice, and At the street." /></picture>
         </div>
       </div>
       <div class="wrap">
@@ -270,7 +279,7 @@
     <section class="band" aria-labelledby="access-h">
       <div class="wrap split">
         <div class="phone">
-          <picture><source type="image/webp" srcset="img/screen-answer-440.webp 440w, img/screen-answer-720.webp 720w" sizes="(min-width: 60rem) 17rem, (min-width: 44rem) 14rem, 20rem" /><img src="img/screen-answer.jpg" width="720" height="1564" loading="lazy" decoding="async" alt="The answer screen in Comparison practice. The whole screen is one answer pad. It asks: Was that longer, shorter, or about the same as your crossing? Up: longer. Tap: about the same. Down: shorter." /></picture>
+          <picture><source type="image/webp" srcset="img/screen-contrast-440.webp 440w, img/screen-contrast-720.webp 720w" sizes="(min-width: 60rem) 17rem, 14rem" /><img src="img/screen-contrast.jpg" width="720" height="1564" loading="lazy" decoding="async" alt="The At the street screen in the high contrast theme, white on black. It tells the student to stand where the O&amp;M Specialist directs and to swipe left or right when a vehicle is detected. There is a choice between detecting vehicles by hearing or by vision, and a large Start button that opens the full-screen gesture pad." /></picture>
         </div>
         <div>
           <h2 id="access-h">Built for the people who use it</h2>
