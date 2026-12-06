@@ -10,8 +10,9 @@ learns the *feel* of the duration, not a stopwatch reading.
 
 ## Who makes it
 
-CrossingTime is built by **Azizul Haque** at the Interactive Computing Lab,
-Stevens Institute of Technology, supervised by Prof. Jonggi Hong, together
+CrossingTime is built by [**Azizul Haque**](https://azizulhaque.me/) at the
+[Interactive Computing Lab](https://interactivecomputinglab.github.io/),
+[Stevens Institute of Technology](https://www.stevens.edu/), supervised by Prof. Jonggi Hong, together
 with Orientation and Mobility specialists Cindi Lashinsky and Dona
 Sauerburger.
 

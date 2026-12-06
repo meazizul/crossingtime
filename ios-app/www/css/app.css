@@ -746,21 +746,32 @@ html { background: var(--bg); min-height: 100%; }
       text-align: left;
     }
 
-    /* Build 33: the two logos under Help, About. A white plate in every
-       theme, so the logos keep their own colours; sized in em so they grow
-       with the text size. */
+    /* Build 33: the two logos under Help, About, sized in em so they grow
+       with the text size. Build 34: each logo has its own white plate (white
+       in every theme, so the logos keep their own colours), with space
+       between, so they read as two logos; each plate is a link. */
     .about-logos {
       display: flex;
       flex-wrap: wrap;
+      gap: 0.9em;
+      margin: 8px 0;
+    }
+    .about-logo {
+      flex: 1 1 11em;
+      display: flex;
       align-items: center;
-      gap: 0.9em 1.6em;
-      margin-top: 4px;
+      justify-content: center;
+      min-height: 4.6em;
       padding: 0.9em 1em;
       background: #FFFFFF;
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 12px;
     }
-    .about-logos img { display: block; height: 2.6em; width: auto; max-width: 100%; }
+    .about-logo img { display: block; height: 2.6em; width: auto; max-width: 100%; object-fit: contain; }
+    /* Links inside a sentence: the underline marks them in every theme. */
+    .text-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+    .text-link:focus-visible, .about-logo:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .about-logo:focus-visible { border-radius: 12px; }
 
     .sr-only {
       position: absolute;

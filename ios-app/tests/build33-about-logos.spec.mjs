@@ -1,6 +1,7 @@
 // Build 33: Help, About says who makes the app and shows the logos of
 // Stevens Institute of Technology and the Interactive Computing Lab
 // (asked for by Prof. Jonggi Hong, 6 December 2026).
+// Build 34: each logo on its own plate, and the names and logos are links.
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +37,7 @@ test("About shows both logos, each loaded and each with a text description", asy
   }
 });
 
-test("the logos sit on a white plate in every theme, with high contrast and at the largest text size", async ({ page }) => {
+test("each logo sits on its own white plate, apart from the other, in every theme, with high contrast and at the largest text size", async ({ page }) => {
   await openApp(page);
   await page.evaluate(() => gsShowScreen("help"));
   const looks = [];
@@ -49,9 +50,13 @@ test("the logos sit on a white plate in every theme, with high contrast and at t
       const card = el.closest(".card").getBoundingClientRect();
       const r = el.getBoundingClientRect();
       const imgs = [...el.querySelectorAll("img")].map((i) => i.getBoundingClientRect());
-      return { bg: getComputedStyle(el).backgroundColor, inside: r.left >= card.left && r.right <= card.right + 0.5, imgsInside: imgs.every((b) => b.left >= r.left && b.right <= r.right + 0.5 && b.height > 20) };
+      const plates = [...el.querySelectorAll(".about-logo")];
+      const pr = plates.map((p) => p.getBoundingClientRect());
+      // Two plates that do not touch: side by side or one under the other, with a gap.
+      const apart = pr.length === 2 && (pr[1].left - pr[0].right >= 8 || pr[1].top - pr[0].bottom >= 8);
+      return { bg: plates.map((p) => getComputedStyle(p).backgroundColor).join("|"), inside: r.left >= card.left && r.right <= card.right + 0.5, imgsInside: imgs.every((b, i) => b.left >= pr[i].left && b.right <= pr[i].right + 0.5 && b.height > 20), apart };
     }, look);
-    expect(box, JSON.stringify(look)).toEqual({ bg: "rgb(255, 255, 255)", inside: true, imgsInside: true });
+    expect(box, JSON.stringify(look)).toEqual({ bg: "rgb(255, 255, 255)|rgb(255, 255, 255)", inside: true, imgsInside: true, apart: true });
   }
   // The largest text size: the logos grow with the text and still fit.
   const big = await page.evaluate(() => {
@@ -63,6 +68,31 @@ test("the logos sit on a white plate in every theme, with high contrast and at t
     return { fits: [...el.querySelectorAll("img")].every((i) => { const b = i.getBoundingClientRect(); return b.left >= r.left && b.right <= r.right + 0.5; }), noSideScroll: document.documentElement.scrollWidth <= window.innerWidth + 1 };
   });
   expect(big).toEqual({ fits: true, noSideScroll: true });
+});
+
+test("build 34: the three names and the two logos are links that open outside the app", async ({ page }) => {
+  await openApp(page);
+  await page.evaluate(() => gsShowScreen("help"));
+  const want = {
+    "Azizul Haque": "https://azizulhaque.me/",
+    "Interactive Computing Lab": "https://interactivecomputinglab.github.io/",
+    "Stevens Institute of Technology": "https://www.stevens.edu/",
+  };
+  for (const [name, href] of Object.entries(want)) {
+    const link = page.locator("#aboutCredits a", { hasText: name });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+    expect(await link.evaluate((a) => getComputedStyle(a).textDecorationLine)).toContain("underline");
+  }
+  await expect(page.getByRole("link", { name: "Stevens Institute of Technology" })).toHaveCount(2);   // the name and the logo
+  await expect(page.locator("#aboutLogos a").nth(0)).toHaveAttribute("href", "https://www.stevens.edu/");
+  await expect(page.locator("#aboutLogos a").nth(1)).toHaveAttribute("href", "https://interactivecomputinglab.github.io/");
+  await expect(page.getByRole("link", { name: "Interactive Computing Lab at Stevens" })).toHaveCount(1);
+  await expect(page.locator("#aboutLinksNote")).toContainText("open in your browser");
+  // Cindi and Dona are named, and Prof. Hong, as before.
+  await expect(page.locator("#aboutCredits")).toContainText("Cindi Lashinsky");
 });
 
 test("the logos are in the offline cache list", async () => {

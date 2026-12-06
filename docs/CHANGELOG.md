@@ -8,6 +8,23 @@ than commit history. They are accurate to the day.
 
 ---
 
+## 2026-12-06 (build 34, version 1.0.1) — two separate logos, and links
+
+Asked for by Azizul after seeing build 33 on a phone.
+
+- **The two logos no longer look like one.** In Help, About, and on the home
+  page, each logo now has its own white plate, with space between them.
+- **Links.** In Help, About, "Azizul Haque", "Interactive Computing Lab" and
+  "Stevens Institute of Technology" are links (the developer's site, the lab's
+  site, the university's site), and so are the two logos. A line under them
+  says that they open in the browser and need the internet. The home page
+  links the lab and the university wherever it names them.
+
+The automated tests for About were updated (five tests). Checked in a browser
+and in the iPhone simulator; not checked on a real phone.
+
+---
+
 ## 2026-12-06 (build 33, version 1.0.1) — who makes the app, with two logos
 
 Asked for by Prof. Jonggi Hong on 6 December 2026.
