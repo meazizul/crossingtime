@@ -189,10 +189,12 @@
     .links strong { display: block; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.18em; }
     .links span { color: var(--muted); font-size: 0.95rem; }
     .prose { max-width: 44rem; }
-    /* The two logos, on a white plate so they keep their own colours in the dark theme too. */
-    .logos { list-style: none; margin: 1.5rem 0 0; padding: 1rem 1.25rem; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; max-width: 100%; }
-    .logos a { display: block; padding: 0.25rem 0; }
-    .logos img { display: block; height: 2.75rem; width: auto; max-width: 100%; }
+    /* The two logos: each on its own white plate (so they keep their own colours in the dark theme too), with space between, so they read as two logos. */
+    .logos { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; }
+    .logos li { flex: 0 1 17rem; background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; }
+    .logos a { display: flex; align-items: center; justify-content: center; min-height: 6rem; padding: 1rem 1.5rem; border-radius: 14px; }
+    .logos a:hover { box-shadow: 0 0 0 2px var(--accent); }
+    .logos img { display: block; height: 2.75rem; width: auto; max-width: 100%; object-fit: contain; }
 
     footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.95rem; padding: 1.75rem 0 calc(2rem + env(safe-area-inset-bottom)); }
     footer p { margin: 0 0 0.5rem; }
@@ -379,8 +381,8 @@
     <section class="band" aria-labelledby="about-h">
       <div class="wrap">
         <h2 id="about-h">Who makes it</h2>
-        <p class="intro" style="margin-bottom:1rem">CrossingTime is built at the Interactive Computing Lab at Stevens Institute of Technology, together with Orientation and Mobility specialists.</p>
-        <p class="prose"><a href="https://azizulhaque.me/"><strong>Azizul Haque</strong></a> is the developer of CrossingTime, and built its iPhone, Android and web versions at the Interactive Computing Lab.</p>
+        <p class="intro" style="margin-bottom:1rem">CrossingTime is built at the <a href="https://interactivecomputinglab.github.io/">Interactive Computing Lab</a> at <a href="https://www.stevens.edu/">Stevens Institute of Technology</a>, together with Orientation and Mobility specialists.</p>
+        <p class="prose"><a href="https://azizulhaque.me/"><strong>Azizul Haque</strong></a> is the developer of CrossingTime, and built its iPhone, Android and web versions at the <a href="https://interactivecomputinglab.github.io/">Interactive Computing Lab</a>.</p>
         <p class="prose">The app grew from the idea and first prototype of <strong>Cindi Lashinsky</strong>, Orientation and Mobility Specialist, who continues to set its requirements and test it. The method draws on the work of <strong>Dona Sauerburger</strong>, Orientation and Mobility Specialist, on crossing streets with no traffic control. <strong>Prof. Jonggi Hong</strong> supervises the work.</p>
         <p class="prose">The team presented CrossingTime in the session <em>Feeling Time</em> at SOMA/SWOMA 2026 in New Orleans.</p>
         <ul class="logos">
@@ -393,7 +395,7 @@
 
   <footer>
     <div class="wrap">
-      <p><strong>CrossingTime</strong>. Built by Azizul Haque at the Interactive Computing Lab, Stevens Institute of Technology, with Cindi Lashinsky, COMS.</p>
+      <p><strong>CrossingTime</strong>. Built by <a href="https://azizulhaque.me/">Azizul Haque</a> at the <a href="https://interactivecomputinglab.github.io/">Interactive Computing Lab</a>, <a href="https://www.stevens.edu/">Stevens Institute of Technology</a>, with Cindi Lashinsky, COMS.</p>
       <ul class="foot-links">
         <li><a href="https://apps.apple.com/app/id6819928642">App Store</a></li>
         <li><a href="#android">Android</a></li>
