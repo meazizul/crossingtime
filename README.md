@@ -8,6 +8,13 @@ The core design principle: feedback is delivered as **felt duration** — sounds
 visual flashes, and vibration — **never as a number of seconds**. The student
 learns the *feel* of the duration, not a stopwatch reading.
 
+## Who makes it
+
+CrossingTime is built by **Azizul Haque** at the Interactive Computing Lab,
+Stevens Institute of Technology, supervised by Prof. Jonggi Hong, together
+with Orientation and Mobility specialists Cindi Lashinsky and Dona
+Sauerburger.
+
 ## Origins
 
 CrossingTime began as a copy of **Cindi Lashinsky's CrossingTime (Streets)

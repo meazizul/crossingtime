@@ -6,7 +6,7 @@
  *
  * Bump CACHE_VERSION whenever www/ changes, or the old files keep being served.
  */
-const CACHE_VERSION = "gapsense-v33";
+const CACHE_VERSION = "gapsense-v34";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -40,7 +40,9 @@ const PRECACHE = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./img/logo-stevens.svg",
+  "./img/logo-iclab.png"
 ];
 
 /*

@@ -8,6 +8,28 @@ than commit history. They are accurate to the day.
 
 ---
 
+## 2026-12-06 (build 33, version 1.0.1) — who makes the app, with two logos
+
+Asked for by Prof. Jonggi Hong on 6 December 2026.
+
+- **Help, About now says who makes CrossingTime**: built by Azizul Haque at
+  the Interactive Computing Lab, Stevens Institute of Technology, from an
+  idea and first prototype by Cindi Lashinsky, with the work of Dona
+  Sauerburger behind the method, supervised by Prof. Jonggi Hong.
+- **Two logos under that text**: Stevens Institute of Technology and the
+  Interactive Computing Lab. Each has a text description for VoiceOver and
+  TalkBack. They sit on a white plate in every theme, grow with the text
+  size, and are kept for offline use.
+- **The home page** (crossingtime.app) shows the same credits and logos
+  under "Who makes it".
+- The version is 1.0.1, because the App Store needs a new version number for
+  an update. Nothing else in the app changed.
+
+Four new automated tests (`build33-about-logos.spec.mjs`). Checked in a
+browser and in the iPhone simulator; not checked on a real phone.
+
+---
+
 ## 2026-12-06 — on the App Store, a new home page, guides without the session code
 
 No change to the app itself: it is still build 32.
