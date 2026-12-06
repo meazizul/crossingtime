@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>document.documentElement.className = "js";</script>
   <title>CrossingTime: feel how long your street crossing takes</title>
   <meta name="description" content="CrossingTime is a free practice app for blind, low-vision and DeafBlind students, used with an Orientation and Mobility specialist. Learn the feel of your crossing time by sound and vibration. On the App Store, on Android and in the browser." />
   <link rel="canonical" href="https://crossingtime.app/" />
@@ -22,6 +23,7 @@
       --accent: #0F766E; --accent-strong: #115E59; --on-accent: #FFFFFF; --border: #CFD8E3;
       --note: #FFF7ED; --note-border: #C2410C; --frame: #0F172A;
       --a1: #4F46E5; --a2: #0F766E; --a3: #C2410C; --a4: #047857;
+      --gutter: 1.1rem;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -31,61 +33,102 @@
         --a1: #A5B4FC; --a2: #2DD4BF; --a3: #FB923C; --a4: #34D399;
       }
     }
+    @media (min-width: 40rem) { :root { --gutter: 1.5rem; } }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 1.125rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+    @media (min-width: 40rem) { body { font-size: 1.125rem; } }
     img { max-width: 100%; height: auto; }
     a { color: var(--accent-strong); text-underline-offset: 0.18em; }
-    a:focus-visible, .button:focus-visible { outline: 4px solid var(--text); outline-offset: 3px; border-radius: 6px; }
-    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+    a:focus-visible, button:focus-visible { outline: 4px solid var(--text); outline-offset: 3px; border-radius: 6px; }
+    [id] { scroll-margin-top: 1rem; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
     .skip { position: absolute; left: -999rem; top: 0; background: var(--text); color: var(--bg); padding: 0.75rem 1rem; z-index: 10; font-weight: 700; }
     .skip:focus { left: 0.5rem; top: 0.5rem; }
 
-    /* Top bar */
+    /* Top bar: on a phone the links sit behind a Menu button */
     .top { background: var(--surface); border-bottom: 1px solid var(--border); }
-    .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
-    .brand { display: flex; align-items: center; gap: 0.75rem; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; }
-    .brand img { width: 44px; height: 44px; border-radius: 11px; }
-    .top nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; list-style: none; margin: 0; padding: 0; }
-    .top nav a { color: var(--text); font-weight: 600; text-decoration: none; padding: 0.35rem 0; display: inline-block; }
+    .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.25rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .menu-btn { display: none; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 2px solid var(--border); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+    .menu-btn svg { width: 1.2em; height: 1.2em; }
+    .top nav { flex-basis: 100%; }
+    .top nav ul { list-style: none; margin: 0; padding: 0.4rem 0 0.2rem; }
+    .top nav a { display: flex; align-items: center; min-height: 3rem; color: var(--text); font-weight: 600; text-decoration: none; border-top: 1px solid var(--border); }
     .top nav a:hover { text-decoration: underline; }
+    @media (max-width: 22.5rem) { .top .wrap { gap: 0 0.5rem; } .brand { font-size: 1.1rem; gap: 0.5rem; } .brand img { width: 36px; height: 36px; } .menu-btn { padding: 0.4rem 0.7rem; } }
+    .js .menu-btn { display: inline-flex; }
+    .js .top nav { display: none; }
+    .js .top.open nav { display: block; }
+    @media (min-width: 48rem) {
+      .top .wrap { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+      .brand img { width: 44px; height: 44px; }
+      .js .menu-btn { display: none; }
+      .top nav, .js .top nav { display: block; flex-basis: auto; }
+      .top nav ul { display: flex; gap: 0 1.1rem; padding: 0; }
+      .top nav a { border-top: 0; min-height: 2.75rem; font-size: 1rem; }
+    }
+    @media (min-width: 60rem) { .top nav ul { gap: 0 1.5rem; } .top nav a { font-size: 1.0625rem; } }
 
     /* Hero */
     .hero { background: linear-gradient(180deg, var(--tint), var(--bg)); }
-    .hero-main { display: grid; gap: 2.5rem; align-items: center; padding-top: 3rem; padding-bottom: 3rem; }
-    @media (min-width: 56rem) { .hero-main { grid-template-columns: 1.25fr 0.75fr; padding-top: 4.5rem; padding-bottom: 3.5rem; } }
-    .eyebrow { margin: 0 0 0.75rem; color: var(--accent-strong); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
-    h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1.25rem; }
-    .lead { font-size: 1.3rem; line-height: 1.5; color: var(--muted); margin: 0 0 1.75rem; max-width: 38rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.85rem 1.4rem; border-radius: 14px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.15rem; line-height: 1.25; text-decoration: none; text-align: center; }
+    .hero-main { display: grid; gap: 2rem; align-items: center; padding-top: 2rem; padding-bottom: 2rem; }
+    .eyebrow { margin: 0 0 0.6rem; color: var(--accent-strong); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.07em; text-transform: uppercase; }
+    h1 { font-size: clamp(1.9rem, 1.1rem + 3.6vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance; }
+    .lead { font-size: clamp(1.1rem, 1rem + 0.6vw, 1.3rem); line-height: 1.5; color: var(--muted); margin: 0 0 1.5rem; max-width: 38rem; }
+    .actions { display: grid; gap: 0.7rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.4rem; padding: 0.8rem 1.3rem; border-radius: 14px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.1rem; line-height: 1.25; text-decoration: none; text-align: center; touch-action: manipulation; }
     .button:hover { filter: brightness(1.08); }
     .button.quiet { background: transparent; color: var(--accent-strong); }
     .button.quiet:hover { background: var(--tint); filter: none; }
     .button.wide { display: flex; width: 100%; }
     .button svg { width: 1.3em; height: 1.3em; flex: none; }
-    @media (max-width: 30rem) { .actions .button { width: 100%; } }
-    .under { margin: 1rem 0 0; color: var(--muted); font-size: 1rem; }
+    .under { margin: 0.9rem 0 0; color: var(--muted); font-size: 1rem; }
     .phone { margin: 0 auto; width: min(100%, 18.5rem); border: 10px solid var(--frame); border-radius: 2.6rem; overflow: hidden; background: var(--frame); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
     .phone img { display: block; width: 100%; }
+    /* On a phone the screenshot is a short preview, not a full second screen */
+    .hero .phone { width: min(78%, 16rem); height: 19rem; border-bottom: 0; border-radius: 2.2rem 2.2rem 0 0; box-shadow: none; margin-bottom: -2rem; }
+    @media (min-width: 34rem) { .actions { display: flex; flex-wrap: wrap; } }
+    @media (min-width: 44rem) {
+      .hero-main { grid-template-columns: 1.3fr 0.7fr; gap: 2rem; padding-top: 3rem; padding-bottom: 2.5rem; }
+      .hero .phone { width: min(100%, 15rem); height: auto; border-bottom: 10px solid var(--frame); border-radius: 2.4rem; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); margin-bottom: 0; }
+    }
+    @media (min-width: 60rem) {
+      .hero-main { grid-template-columns: 1.25fr 0.75fr; gap: 2.5rem; padding-top: 4.5rem; padding-bottom: 3.5rem; }
+      .hero .phone { width: min(100%, 18.5rem); border-radius: 2.6rem; }
+    }
 
     /* Facts */
-    .facts { list-style: none; margin: 0; padding: 0 0 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-    .facts li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; }
-    .facts strong { display: block; font-size: 1.15rem; }
-    .facts span { color: var(--muted); font-size: 1rem; }
+    .facts { list-style: none; margin: 0; padding: 0 0 1.5rem; display: grid; gap: 0.6rem; grid-template-columns: 1fr; position: relative; }
+    .facts li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 0.95rem; }
+    .facts strong { display: block; font-size: 1.05rem; line-height: 1.3; margin-bottom: 0.15rem; }
+    .facts span { display: block; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+    @media (min-width: 30rem) { .facts { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 40rem) { .facts { gap: 0.75rem; } .facts li { padding: 1rem 1.1rem; } .facts strong { font-size: 1.15rem; } .facts span { font-size: 1rem; } }
+    @media (min-width: 60rem) { .facts { grid-template-columns: repeat(4, 1fr); } }
 
     /* Sections */
-    main > section { padding: 3.25rem 0; }
+    main > section { padding: 2.5rem 0; }
+    @media (min-width: 44rem) { main > section { padding: 3.25rem 0; } }
     main > section.band { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    h2 { font-size: clamp(1.7rem, 3.5vw, 2.3rem); line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 0.75rem; }
-    h3 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 0.4rem; }
-    .intro { color: var(--muted); font-size: 1.2rem; max-width: 44rem; margin: 0 0 2rem; }
-    .grid { display: grid; gap: 1rem; }
-    @media (min-width: 44rem) { .grid.two { grid-template-columns: 1fr 1fr; } }
-    @media (min-width: 60rem) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem; }
+    h2 { font-size: clamp(1.55rem, 1.2rem + 1.7vw, 2.3rem); line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 0.75rem; text-wrap: balance; }
+    h3 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 0.4rem; }
+    @media (min-width: 40rem) { h3 { font-size: 1.3rem; } }
+    .intro { color: var(--muted); font-size: clamp(1.05rem, 1rem + 0.4vw, 1.2rem); max-width: 44rem; margin: 0 0 1.5rem; }
+    .grid { display: grid; gap: 0.85rem; }
+    @media (min-width: 44rem) {
+      .grid { gap: 1rem; }
+      .grid.two, .grid.three { grid-template-columns: 1fr 1fr; }
+      .grid.three > :last-child { grid-column: 1 / -1; }
+    }
+    @media (min-width: 62rem) {
+      .grid.three { grid-template-columns: repeat(3, 1fr); }
+      .grid.three > :last-child { grid-column: auto; }
+    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.1rem; }
+    @media (min-width: 40rem) { .card { padding: 1.35rem; } }
     .band .card { background: var(--bg); }
     .card p { margin: 0; color: var(--muted); }
     .card p + p, .card ol + p, .card .button + p, .card .button + ol { margin-top: 0.85rem; }
@@ -93,37 +136,54 @@
 
     /* Activities */
     .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
-    .steps > li { counter-increment: step; position: relative; padding-left: 4.9rem; border-left-width: 6px; }
-    .steps > li::before { content: counter(step); position: absolute; left: 1.2rem; top: 1.3rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 1.25rem; display: grid; place-items: center; }
+    .steps > li { counter-increment: step; position: relative; padding-left: 4rem; border-left-width: 6px; }
+    .steps > li::before { content: counter(step); position: absolute; left: 0.9rem; top: 1.05rem; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 1.15rem; display: grid; place-items: center; }
+    @media (min-width: 40rem) {
+      .steps > li { padding-left: 4.9rem; }
+      .steps > li::before { left: 1.2rem; top: 1.3rem; width: 2.6rem; height: 2.6rem; font-size: 1.25rem; }
+    }
     .steps > li:nth-child(1) { border-left-color: var(--a1); }
     .steps > li:nth-child(2) { border-left-color: var(--a2); }
     .steps > li:nth-child(3) { border-left-color: var(--a3); }
     .steps > li:nth-child(4) { border-left-color: var(--a4); }
 
-    /* Split: text beside a screenshot */
-    .split { display: grid; gap: 2.5rem; align-items: center; }
-    @media (min-width: 56rem) { .split { grid-template-columns: 0.7fr 1.3fr; } }
+    /* Split: text beside a screenshot. On a phone the text comes first and the picture is a short crop. */
+    .split { display: grid; gap: 1.75rem; align-items: center; }
+    .split .phone { order: 2; width: min(100%, 20rem); border-width: 6px; border-radius: 1.4rem; box-shadow: none; }
+    .split .phone img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 52%; }
+    @media (min-width: 44rem) {
+      .split { grid-template-columns: 0.62fr 1.38fr; gap: 2rem; }
+      .split .phone { order: 0; width: min(100%, 15rem); border-width: 10px; border-radius: 2.4rem; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
+      .split .phone img { aspect-ratio: auto; object-fit: fill; }
+    }
+    @media (min-width: 60rem) { .split { grid-template-columns: 0.7fr 1.3fr; gap: 2.5rem; } .split .phone { width: min(100%, 18.5rem); border-radius: 2.6rem; } }
     .checks { list-style: none; margin: 0; padding: 0; }
-    .checks li { position: relative; padding: 0.55rem 0 0.55rem 2.2rem; border-top: 1px solid var(--border); }
+    .checks li { position: relative; padding: 0.55rem 0 0.55rem 2.1rem; border-top: 1px solid var(--border); }
     .checks li:first-child { border-top: 0; }
     .checks li::before { content: ""; position: absolute; left: 0.2rem; top: 1.05rem; width: 0.95rem; height: 0.5rem; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg); }
 
-    .safety { background: var(--note); border: 2px solid var(--note-border); border-radius: 18px; padding: 1.35rem 1.5rem; margin-top: 2rem; }
+    .safety { background: var(--note); border: 2px solid var(--note-border); border-radius: 18px; padding: 1.1rem 1.15rem; margin-top: 1.5rem; }
+    @media (min-width: 40rem) { .safety { padding: 1.35rem 1.5rem; margin-top: 2rem; } }
     .safety h3 { margin-bottom: 0.3rem; }
     .safety p { margin: 0; }
 
     ol.plain { margin: 0.85rem 0 0; padding-left: 1.4rem; color: var(--muted); }
-    ol.plain li { margin: 0.35rem 0; }
-    .small { font-size: 1rem; }
-    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+    ol.plain li { margin: 0.4rem 0; }
+    .small { font-size: 0.95rem; }
+    .sub { margin-top: 2rem; }
+    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
     @media (min-width: 44rem) { .links { grid-template-columns: 1fr 1fr; } }
-    .links a { display: block; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.15rem; text-decoration: none; color: var(--text); }
+    @media (min-width: 62rem) { .links { grid-template-columns: repeat(3, 1fr); } }
+    .links a { display: block; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.05rem; text-decoration: none; color: var(--text); }
     .links a:hover { border-color: var(--accent); }
     .links strong { display: block; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.18em; }
-    .links span { color: var(--muted); font-size: 1rem; }
+    .links span { color: var(--muted); font-size: 0.95rem; }
+    .prose { max-width: 44rem; }
 
-    footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 1rem; padding: 2rem 0 2.5rem; }
+    footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.95rem; padding: 1.75rem 0 calc(2rem + env(safe-area-inset-bottom)); }
     footer p { margin: 0 0 0.5rem; }
+    .foot-links { list-style: none; margin: 0.25rem 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+    .foot-links a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -132,7 +192,11 @@
   <header class="top">
     <div class="wrap">
       <a class="brand" href="./"><img src="app/icons/icon-192.png" alt="" width="44" height="44" />CrossingTime</a>
-      <nav aria-label="On this page">
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        Menu
+      </button>
+      <nav id="site-nav" aria-label="On this page">
         <ul>
           <li><a href="#activities">What you practice</a></li>
           <li><a href="#specialists">For O&amp;M specialists</a></li>
@@ -151,17 +215,17 @@
           <h1>Feel how long your street crossing takes.</h1>
           <p class="lead">CrossingTime helps blind, low-vision and DeafBlind students learn the feel of their own crossing time, and compare it with the warning time of an approaching vehicle. It is used with an Orientation and Mobility (O&amp;M) specialist.</p>
           <div class="actions">
-            <a class="button" href="https://apps.apple.com/app/id6819928642">
+            <a class="button" id="cta-ios" href="https://apps.apple.com/app/id6819928642">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
               Download on the App Store
             </a>
-            <a class="button quiet" href="#android">Get it for Android</a>
+            <a class="button quiet" id="cta-android" href="#android">Get it for Android</a>
             <a class="button quiet" href="app/">Open in your browser</a>
           </div>
           <p class="under">Free. No account. Nothing leaves your phone.</p>
         </div>
         <div class="phone">
-          <img src="img/screen-home.jpg" width="720" height="1564" alt="The CrossingTime Home screen on an iPhone. A notice says the app is for use under the guidance of an Orientation and Mobility Specialist. Below it are four numbered activities: Practice my timing, Comparison preparation, Comparison practice, and At the street." />
+          <picture><source type="image/webp" srcset="img/screen-home-440.webp 440w, img/screen-home-720.webp 720w" sizes="(min-width: 60rem) 17rem, 15rem" /><img src="img/screen-home.jpg" width="720" height="1564" decoding="async" alt="The CrossingTime Home screen on an iPhone. A notice says the app is for use under the guidance of an Orientation and Mobility Specialist. Below it are four numbered activities: Practice my timing, Comparison preparation, Comparison practice, and At the street." /></picture>
         </div>
       </div>
       <div class="wrap">
@@ -206,7 +270,7 @@
     <section class="band" aria-labelledby="access-h">
       <div class="wrap split">
         <div class="phone">
-          <img src="img/screen-answer.jpg" width="720" height="1564" alt="The answer screen in Comparison practice. The whole screen is one answer pad. It asks: Was that longer, shorter, or about the same as your crossing? Up: longer. Tap: about the same. Down: shorter." />
+          <picture><source type="image/webp" srcset="img/screen-answer-440.webp 440w, img/screen-answer-720.webp 720w" sizes="(min-width: 60rem) 17rem, (min-width: 44rem) 14rem, 20rem" /><img src="img/screen-answer.jpg" width="720" height="1564" loading="lazy" decoding="async" alt="The answer screen in Comparison practice. The whole screen is one answer pad. It asks: Was that longer, shorter, or about the same as your crossing? Up: longer. Tap: about the same. Down: shorter." /></picture>
         </div>
         <div>
           <h2 id="access-h">Built for the people who use it</h2>
@@ -273,7 +337,7 @@
           </div>
         </div>
 
-        <h3 style="margin-top:2.5rem">The first time you open it</h3>
+        <h3 class="sub">The first time you open it</h3>
         <ol class="plain">
           <li>The first screen explains that the app is for use with an O&amp;M specialist. Press <strong>I understand</strong>.</li>
           <li>Open <strong>Help</strong> to learn how each activity works, and to run the sound tutorial.</li>
@@ -302,8 +366,8 @@
       <div class="wrap">
         <h2 id="about-h">Who makes it</h2>
         <p class="intro" style="margin-bottom:1rem">CrossingTime is made at Stevens Institute of Technology together with Orientation and Mobility specialists.</p>
-        <p style="max-width:44rem">It began as the idea and first prototype of <strong>Cindi Lashinsky</strong>, Orientation and Mobility Specialist, who continues to set its requirements and test it. The method draws on the work of <strong>Dona Sauerburger</strong>, Orientation and Mobility Specialist, on crossing streets with no traffic control. <strong>Azizul Haque</strong> builds the app at Stevens Institute of Technology, supervised by <strong>Prof. Jonggi Hong</strong>.</p>
-        <p style="max-width:44rem">The team presented CrossingTime in the session <em>Feeling Time</em> at SOMA/SWOMA 2026 in New Orleans.</p>
+        <p class="prose">It began as the idea and first prototype of <strong>Cindi Lashinsky</strong>, Orientation and Mobility Specialist, who continues to set its requirements and test it. The method draws on the work of <strong>Dona Sauerburger</strong>, Orientation and Mobility Specialist, on crossing streets with no traffic control. <strong>Azizul Haque</strong> builds the app at Stevens Institute of Technology, supervised by <strong>Prof. Jonggi Hong</strong>.</p>
+        <p class="prose">The team presented CrossingTime in the session <em>Feeling Time</em> at SOMA/SWOMA 2026 in New Orleans.</p>
       </div>
     </section>
   </main>
@@ -311,9 +375,31 @@
   <footer>
     <div class="wrap">
       <p><strong>CrossingTime</strong>. Stevens Institute of Technology, with Cindi Lashinsky, COMS.</p>
-      <p><a href="https://apps.apple.com/app/id6819928642">App Store</a> · <a href="#android">Android</a> · <a href="app/">Web version</a> · <a href="https://github.com/meazizul/crossingtime/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/meazizul/crossingtime">GitHub</a></p>
+      <ul class="foot-links">
+        <li><a href="https://apps.apple.com/app/id6819928642">App Store</a></li>
+        <li><a href="#android">Android</a></li>
+        <li><a href="app/">Web version</a></li>
+        <li><a href="https://github.com/meazizul/crossingtime/blob/main/PRIVACY.md">Privacy</a></li>
+        <li><a href="https://github.com/meazizul/crossingtime">GitHub</a></li>
+      </ul>
       <p>The app is for use under the guidance of an Orientation and Mobility Specialist. It does not replace O&amp;M instruction.</p>
     </div>
   </footer>
+  <script>
+    (function () {
+      var top = document.querySelector(".top"), btn = document.querySelector(".menu-btn");
+      if (top && btn) {
+        var set = function (open) { top.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false"); };
+        btn.addEventListener("click", function () { set(!top.classList.contains("open")); });
+        top.querySelector("nav").addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape" && top.classList.contains("open")) { set(false); btn.focus(); } });
+      }
+      /* On an Android phone, the Android button comes first. */
+      if (/Android/i.test(navigator.userAgent)) {
+        var ios = document.getElementById("cta-ios"), and = document.getElementById("cta-android");
+        if (ios && and) { and.parentNode.insertBefore(and, ios); and.classList.remove("quiet"); ios.classList.add("quiet"); }
+      }
+    })();
+  </script>
 </body>
 </html>
