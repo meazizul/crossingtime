@@ -8,6 +8,22 @@ than commit history. They are accurate to the day.
 
 ---
 
+## 2026-12-05 (build 32) — no session code
+
+After the two SOMA/SWOMA sessions on 5 December 2026 the session code is
+switched off. Build 32 is build 31 with that one change.
+
+- **The app no longer asks for a session code.** All the practice activities
+  are open on a fresh install. A phone that was already unlocked sees no
+  difference.
+- **The landing page** (crossingtime.app) says so, and tells people whose app
+  still asks for a code to update it.
+
+The automated tests were run in a browser (424 passed; the 18 session-code
+tests are skipped while the code is off). Not checked on a phone.
+
+---
+
 ## 2026-11-28 (build 31) — results in words: Full, Short or Off
 
 From tracker entry 28.10, found by Cindi Lashinsky on build 28. The design
