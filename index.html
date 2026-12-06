@@ -3,90 +3,317 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CrossingTime</title>
-  <meta name="description" content="CrossingTime: street-crossing timing practice for blind and low-vision students, with an O&M Specialist. Get it on iPhone or Android, or use it in the browser." />
+  <title>CrossingTime: feel how long your street crossing takes</title>
+  <meta name="description" content="CrossingTime is a free practice app for blind, low-vision and DeafBlind students, used with an Orientation and Mobility specialist. Learn the feel of your crossing time by sound and vibration. On the App Store, on Android and in the browser." />
+  <link rel="canonical" href="https://crossingtime.app/" />
+  <meta name="apple-itunes-app" content="app-id=6819928642" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://crossingtime.app/" />
+  <meta property="og:title" content="CrossingTime: feel how long your street crossing takes" />
+  <meta property="og:description" content="A free practice app for blind, low-vision and DeafBlind students, used with an Orientation and Mobility specialist. iPhone, Android and web." />
+  <meta property="og:image" content="https://crossingtime.app/app/icons/icon-512.png" />
+  <meta name="theme-color" content="#0F766E" />
   <link rel="icon" href="app/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png" />
   <style>
-    :root { color-scheme: light dark; --bg: #EEF2F7; --card: #FFFFFF; --text: #0F172A; --muted: #475569; --accent: #0F766E; --on-accent: #FFFFFF; --border: #CBD5E1; --note: #FFF7ED; --note-border: #C2410C; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #070C14; --card: #131C2B; --text: #E8EEF7; --muted: #A8B6C8; --accent: #2DD4BF; --on-accent: #06201C; --border: #334155; --note: #1F1A14; --note-border: #FB923C; } }
+    :root {
+      color-scheme: light dark;
+      --bg: #F5F7FA; --surface: #FFFFFF; --tint: #E3F2EF; --text: #0F172A; --muted: #44536A;
+      --accent: #0F766E; --accent-strong: #115E59; --on-accent: #FFFFFF; --border: #CFD8E3;
+      --note: #FFF7ED; --note-border: #C2410C; --frame: #0F172A;
+      --a1: #4F46E5; --a2: #0F766E; --a3: #C2410C; --a4: #047857;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #070C14; --surface: #111A28; --tint: #0C1F22; --text: #E8EEF7; --muted: #A8B6C8;
+        --accent: #2DD4BF; --accent-strong: #5EEAD4; --on-accent: #06201C; --border: #334155;
+        --note: #1F1A14; --note-border: #FB923C; --frame: #475569;
+        --a1: #A5B4FC; --a2: #2DD4BF; --a3: #FB923C; --a4: #34D399;
+      }
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 1.25rem/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    header { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 0.5rem; }
-    header img { width: 64px; height: 64px; border-radius: 16px; }
-    h1 { font-size: 2rem; margin: 0; }
-    .lead { color: var(--muted); margin: 0 0 1.25rem; }
-    section { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 1.25rem; margin: 0 0 1.25rem; }
-    h2 { font-size: 1.5rem; margin: 0 0 0.5rem; }
-    ol { padding-left: 1.4rem; margin: 0.75rem 0 0; }
-    li { margin: 0.35rem 0; }
-    .button { display: block; text-align: center; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 700; font-size: 1.35rem; padding: 1.1rem 1rem; border-radius: 14px; margin: 0.75rem 0 0; }
-    .button:focus-visible { outline: 4px solid var(--text); outline-offset: 3px; }
-    .note { color: var(--muted); font-size: 1.05rem; margin: 0.75rem 0 0; }
-    .session { background: var(--note); border: 2px solid var(--note-border); }
-    a { color: var(--accent); }
-    footer { color: var(--muted); font-size: 0.95rem; margin-top: 2rem; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1.125rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+    img { max-width: 100%; height: auto; }
+    a { color: var(--accent-strong); text-underline-offset: 0.18em; }
+    a:focus-visible, .button:focus-visible { outline: 4px solid var(--text); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+    .skip { position: absolute; left: -999rem; top: 0; background: var(--text); color: var(--bg); padding: 0.75rem 1rem; z-index: 10; font-weight: 700; }
+    .skip:focus { left: 0.5rem; top: 0.5rem; }
+
+    /* Top bar */
+    .top { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .brand img { width: 44px; height: 44px; border-radius: 11px; }
+    .top nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+    .top nav a { color: var(--text); font-weight: 600; text-decoration: none; padding: 0.35rem 0; display: inline-block; }
+    .top nav a:hover { text-decoration: underline; }
+
+    /* Hero */
+    .hero { background: linear-gradient(180deg, var(--tint), var(--bg)); }
+    .hero-main { display: grid; gap: 2.5rem; align-items: center; padding-top: 3rem; padding-bottom: 3rem; }
+    @media (min-width: 56rem) { .hero-main { grid-template-columns: 1.25fr 0.75fr; padding-top: 4.5rem; padding-bottom: 3.5rem; } }
+    .eyebrow { margin: 0 0 0.75rem; color: var(--accent-strong); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1.25rem; }
+    .lead { font-size: 1.3rem; line-height: 1.5; color: var(--muted); margin: 0 0 1.75rem; max-width: 38rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.85rem 1.4rem; border-radius: 14px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.15rem; line-height: 1.25; text-decoration: none; text-align: center; }
+    .button:hover { filter: brightness(1.08); }
+    .button.quiet { background: transparent; color: var(--accent-strong); }
+    .button.quiet:hover { background: var(--tint); filter: none; }
+    .button.wide { display: flex; width: 100%; }
+    .button svg { width: 1.3em; height: 1.3em; flex: none; }
+    @media (max-width: 30rem) { .actions .button { width: 100%; } }
+    .under { margin: 1rem 0 0; color: var(--muted); font-size: 1rem; }
+    .phone { margin: 0 auto; width: min(100%, 18.5rem); border: 10px solid var(--frame); border-radius: 2.6rem; overflow: hidden; background: var(--frame); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
+    .phone img { display: block; width: 100%; }
+
+    /* Facts */
+    .facts { list-style: none; margin: 0; padding: 0 0 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .facts li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; }
+    .facts strong { display: block; font-size: 1.15rem; }
+    .facts span { color: var(--muted); font-size: 1rem; }
+
+    /* Sections */
+    main > section { padding: 3.25rem 0; }
+    main > section.band { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    h2 { font-size: clamp(1.7rem, 3.5vw, 2.3rem); line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 0.75rem; }
+    h3 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 0.4rem; }
+    .intro { color: var(--muted); font-size: 1.2rem; max-width: 44rem; margin: 0 0 2rem; }
+    .grid { display: grid; gap: 1rem; }
+    @media (min-width: 44rem) { .grid.two { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 60rem) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem; }
+    .band .card { background: var(--bg); }
+    .card p { margin: 0; color: var(--muted); }
+    .card p + p, .card ol + p, .card .button + p, .card .button + ol { margin-top: 0.85rem; }
+    .card h3 + .button { margin-top: 0.6rem; }
+
+    /* Activities */
+    .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+    .steps > li { counter-increment: step; position: relative; padding-left: 4.9rem; border-left-width: 6px; }
+    .steps > li::before { content: counter(step); position: absolute; left: 1.2rem; top: 1.3rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 1.25rem; display: grid; place-items: center; }
+    .steps > li:nth-child(1) { border-left-color: var(--a1); }
+    .steps > li:nth-child(2) { border-left-color: var(--a2); }
+    .steps > li:nth-child(3) { border-left-color: var(--a3); }
+    .steps > li:nth-child(4) { border-left-color: var(--a4); }
+
+    /* Split: text beside a screenshot */
+    .split { display: grid; gap: 2.5rem; align-items: center; }
+    @media (min-width: 56rem) { .split { grid-template-columns: 0.7fr 1.3fr; } }
+    .checks { list-style: none; margin: 0; padding: 0; }
+    .checks li { position: relative; padding: 0.55rem 0 0.55rem 2.2rem; border-top: 1px solid var(--border); }
+    .checks li:first-child { border-top: 0; }
+    .checks li::before { content: ""; position: absolute; left: 0.2rem; top: 1.05rem; width: 0.95rem; height: 0.5rem; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg); }
+
+    .safety { background: var(--note); border: 2px solid var(--note-border); border-radius: 18px; padding: 1.35rem 1.5rem; margin-top: 2rem; }
+    .safety h3 { margin-bottom: 0.3rem; }
+    .safety p { margin: 0; }
+
+    ol.plain { margin: 0.85rem 0 0; padding-left: 1.4rem; color: var(--muted); }
+    ol.plain li { margin: 0.35rem 0; }
+    .small { font-size: 1rem; }
+    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+    @media (min-width: 44rem) { .links { grid-template-columns: 1fr 1fr; } }
+    .links a { display: block; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.15rem; text-decoration: none; color: var(--text); }
+    .links a:hover { border-color: var(--accent); }
+    .links strong { display: block; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.18em; }
+    .links span { color: var(--muted); font-size: 1rem; }
+
+    footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 1rem; padding: 2rem 0 2.5rem; }
+    footer p { margin: 0 0 0.5rem; }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <img src="app/icons/icon-192.png" alt="" />
-      <div>
-        <h1>CrossingTime</h1>
-        <p class="lead" style="margin:0">Crossing practice, for use with your O&amp;M Specialist.</p>
+  <a class="skip" href="#main">Skip to the main content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="app/icons/icon-192.png" alt="" width="44" height="44" />CrossingTime</a>
+      <nav aria-label="On this page">
+        <ul>
+          <li><a href="#activities">What you practice</a></li>
+          <li><a href="#specialists">For O&amp;M specialists</a></li>
+          <li><a href="#get">Get the app</a></li>
+          <li><a href="#guides">Guides</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div class="wrap hero-main">
+        <div>
+          <p class="eyebrow">Free practice app for iPhone, Android and the web</p>
+          <h1>Feel how long your street crossing takes.</h1>
+          <p class="lead">CrossingTime helps blind, low-vision and DeafBlind students learn the feel of their own crossing time, and compare it with the warning time of an approaching vehicle. It is used with an Orientation and Mobility (O&amp;M) specialist.</p>
+          <div class="actions">
+            <a class="button" href="https://apps.apple.com/app/id6819928642">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+              Download on the App Store
+            </a>
+            <a class="button quiet" href="#android">Get it for Android</a>
+            <a class="button quiet" href="app/">Open in your browser</a>
+          </div>
+          <p class="under">Free. No account. Nothing leaves your phone.</p>
+        </div>
+        <div class="phone">
+          <img src="img/screen-home.jpg" width="720" height="1564" alt="The CrossingTime Home screen on an iPhone. A notice says the app is for use under the guidance of an Orientation and Mobility Specialist. Below it are four numbered activities: Practice my timing, Comparison preparation, Comparison practice, and At the street." />
+        </div>
       </div>
-    </header>
-    <p class="lead">This page is the one link you need. It stays the same; what is behind it is kept up to date.</p>
+      <div class="wrap">
+        <ul class="facts">
+          <li><strong>Sound and vibration</strong><span>Results are heard and felt, never shown as a number of seconds.</span></li>
+          <li><strong>Made to be accessible</strong><span>Works fully with VoiceOver and TalkBack.</span></li>
+          <li><strong>Private</strong><span>The app collects nothing. No account, no sign-in.</span></li>
+          <li><strong>Free</strong><span>On the App Store, on Android and in the browser.</span></li>
+        </ul>
+      </div>
+    </div>
 
-    <section class="session" aria-labelledby="session">
-      <h2 id="session">No session code is needed</h2>
-      <p>Since 5 December 2026 the app no longer asks for a session code. All the practice activities are open as soon as you install it.</p>
-      <p>Does your app still ask for a session code? Then it is an older version. Update it: on iPhone, open TestFlight and press <strong>Update</strong>; on Android, install it again from this page.</p>
+    <section id="activities" aria-labelledby="activities-h">
+      <div class="wrap">
+        <h2 id="activities-h">What you practice</h2>
+        <p class="intro">Your O&amp;M specialist sets two crossing times for you: the first half of the street, and the full street. Then you practice in four activities, in order.</p>
+        <ol class="steps grid two">
+          <li class="card">
+            <h3>Practice my timing</h3>
+            <p>Tap when you step off, and tap again when you think you would arrive. The app replays your taps against your real crossing time, so you hear how close you were.</p>
+          </li>
+          <li class="card">
+            <h3>Comparison preparation</h3>
+            <p>Wait for a steady sound, like hearing a vehicle. Stop it when you feel your crossing time is up.</p>
+          </li>
+          <li class="card">
+            <h3>Comparison practice</h3>
+            <p>Listen to a sample warning time. Was it longer, shorter, or about the same as your crossing time?</p>
+          </li>
+          <li class="card">
+            <h3>At the street</h3>
+            <p>With your O&amp;M specialist beside you, judge the warning times of real vehicles and compare them with your crossing time.</p>
+          </li>
+        </ol>
+        <div class="safety" role="note" aria-labelledby="safety-h">
+          <h3 id="safety-h">CrossingTime does not tell you when it is safe to cross.</h3>
+          <p>That judgment, and the skills behind it, come from your O&amp;M specialist. The app is for use under their guidance. It does not replace O&amp;M instruction.</p>
+        </div>
+      </div>
     </section>
 
-    <section aria-labelledby="iphone">
-      <h2 id="iphone">iPhone</h2>
-      <a class="button" href="https://testflight.apple.com/join/wYreYpF6">Get CrossingTime for iPhone</a>
-      <ol>
-        <li>On your iPhone, press the button above. If you do not have Apple's TestFlight app yet, the App Store opens: install TestFlight. It is free.</li>
-        <li>Come back to this page and press the button again. Do not open TestFlight by itself: it shows <strong>Redeem</strong> and asks for an invitation code, which you do not need.</li>
-        <li>TestFlight now shows CrossingTime. Press <strong>Accept</strong>, then <strong>Install</strong>.</li>
-      </ol>
-      <p class="note">You do not need an invitation, an email or a code to install.</p>
-      <p class="note">Already have it? Open TestFlight and press <strong>Update</strong>.</p>
+    <section class="band" aria-labelledby="access-h">
+      <div class="wrap split">
+        <div class="phone">
+          <img src="img/screen-answer.jpg" width="720" height="1564" alt="The answer screen in Comparison practice. The whole screen is one answer pad. It asks: Was that longer, shorter, or about the same as your crossing? Up: longer. Tap: about the same. Down: shorter." />
+        </div>
+        <div>
+          <h2 id="access-h">Built for the people who use it</h2>
+          <p class="intro">Students who are blind, have low vision, or are DeafBlind can do every activity on their own phone. You do not need to find a small button: the whole screen takes a swipe or a tap.</p>
+          <ul class="checks">
+            <li><strong>VoiceOver and TalkBack.</strong> Every screen works with the screen reader, and the screen reader stays quiet while a timing sound plays.</li>
+            <li><strong>Choose how results reach you.</strong> Sound only, sound and visual, or visual only for students who are Deaf.</li>
+            <li><strong>Vibration.</strong> On by default in the iPhone and Android apps, to support students who are DeafBlind.</li>
+            <li><strong>Easy to see.</strong> Text up to 300%, high contrast, and four themes, including dark and yellow on black.</li>
+            <li><strong>It can speak.</strong> The app can read its own instructions and results aloud.</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <section aria-labelledby="android">
-      <h2 id="android">Android</h2>
-      <a class="button" href="https://play.google.com/apps/testing/com.gapsense.crossingpractice">Get CrossingTime on Google Play</a>
-      <ol>
-        <li>Press the button while signed in to the Google account your instructor registered. A Google Play page opens.</li>
-        <li>Press <strong>Become a tester</strong> (once), then <strong>Download it on Google Play</strong>, then <strong>Install</strong>. Updates arrive through Google Play like any other app.</li>
-      </ol>
-      <p class="note">The test is invitation only: your Google account email must be on the list first. Send it to Azizul Haque or your O&amp;M specialist and you are added within a day. If Google Play says you are not a tester yet, that is the reason.</p>
-      <p class="note">No Google account, or in a hurry? <a href="https://github.com/meazizul/crossingtime/releases/latest/download/CrossingTime-android.apk">Direct download of the newest build</a>. Open the downloaded file and press Install; if the phone says it is not allowed, press Settings, allow this source once, go back and press Install.</p>
+    <section id="specialists" aria-labelledby="specialists-h">
+      <div class="wrap">
+        <h2 id="specialists-h">For O&amp;M specialists</h2>
+        <p class="intro">CrossingTime gives your students a way to practice between lessons the timing skills you teach for crossings with no traffic control.</p>
+        <div class="grid three">
+          <div class="card">
+            <h3>You set the crossing times</h3>
+            <p>Enter the student's first-half and full-street times in Instructor setup, in person or by sending a link. You can lock the setup with your own instructor code.</p>
+          </div>
+          <div class="card">
+            <h3>The student practices by feel</h3>
+            <p>The student never sees a number of seconds. A right sound or a wrong sound, and a replay of their own taps, show how close each try was.</p>
+          </div>
+          <div class="card">
+            <h3>You see the progress</h3>
+            <p>The student can send you a report by text, by email, or as a spreadsheet file. It carries a student code, never a name, and nothing is sent automatically.</p>
+          </div>
+        </div>
+        <p class="under">Want to try it first? On the Home screen, press <strong>Try it now with example times</strong>.</p>
+      </div>
     </section>
 
-    <section aria-labelledby="browser">
-      <h2 id="browser">Any browser, nothing to install</h2>
-      <a class="button" href="app/">Open CrossingTime here</a>
-      <p class="note">Open it once with internet; after that it works offline too. Everything works except vibration.</p>
+    <section id="get" class="band" aria-labelledby="get-h">
+      <div class="wrap">
+        <h2 id="get-h">Get the app</h2>
+        <p class="intro">CrossingTime is free on every device. Choose yours.</p>
+        <div class="grid three">
+          <div class="card" id="iphone">
+            <h3>iPhone</h3>
+            <a class="button wide" href="https://apps.apple.com/app/id6819928642">Download on the App Store</a>
+            <p>In the App Store the name is <strong>CrossingTime Practice</strong>. Press <strong>Get</strong>. It installs and updates like any other app.</p>
+            <p class="small">Did you install it through TestFlight before? Install the App Store version now. You do not need TestFlight any more.</p>
+          </div>
+          <div class="card" id="android">
+            <h3>Android</h3>
+            <a class="button wide" href="https://github.com/meazizul/crossingtime/releases/latest/download/CrossingTime-android.apk">Download for Android</a>
+            <ol class="plain">
+              <li>Press the button. The app file downloads.</li>
+              <li>Open the downloaded file and press <strong>Install</strong>.</li>
+              <li>If the phone says it is not allowed, press <strong>Settings</strong>, allow this source once, go back, and press <strong>Install</strong>.</li>
+            </ol>
+            <p class="small">A Google Play version is in closed testing, by invitation. <a href="https://play.google.com/apps/testing/com.gapsense.crossingpractice">Open the Google Play test page</a>.</p>
+          </div>
+          <div class="card" id="browser">
+            <h3>Any browser</h3>
+            <a class="button wide" href="app/">Open CrossingTime here</a>
+            <p>Nothing to install. Open it once with internet; after that it works offline too.</p>
+            <p class="small">Everything works in the browser except vibration.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:2.5rem">The first time you open it</h3>
+        <ol class="plain">
+          <li>The first screen explains that the app is for use with an O&amp;M specialist. Press <strong>I understand</strong>.</li>
+          <li>Open <strong>Help</strong> to learn how each activity works, and to run the sound tutorial.</li>
+          <li>Open <strong>Accessibility</strong>, at the top of Home, for text size, themes, speech and vibration.</li>
+          <li>Your instructor enters your crossing times, in person or by sending you a link.</li>
+        </ol>
+      </div>
     </section>
 
-    <section aria-labelledby="help">
-      <h2 id="help">After installing</h2>
-      <ol>
-        <li>Open the app. It no longer asks for a session code. If yours still does, update the app.</li>
-        <li>The next screen explains that the app is for use with an O&amp;M Specialist. Press <strong>I understand</strong>.</li>
-        <li>Open <strong>Help</strong> to read how each activity works, or <strong>Accessibility</strong> (the person button) for text size, themes, speech and vibration.</li>
-        <li>Your instructor enters your crossing times, in person or by sending you a link.</li>
-      </ol>
-      <p class="note">Full guides: <a href="https://github.com/meazizul/crossingtime/blob/main/docs/INSTALL_GUIDE.md">getting the app on your phone</a> and <a href="https://github.com/meazizul/crossingtime/blob/main/docs/PARTICIPANT_GUIDE.md">how to use it</a>. Questions: ask your instructor.</p>
+    <section id="guides" aria-labelledby="guides-h">
+      <div class="wrap">
+        <h2 id="guides-h">Guides and help</h2>
+        <p class="intro">The guides use short sentences and simple words, and are written to be read with a screen reader.</p>
+        <ul class="links">
+          <li><a href="https://github.com/meazizul/crossingtime/blob/main/docs/PARTICIPANT_GUIDE.md"><strong>How to use CrossingTime</strong><span>For students and anyone trying the app.</span></a></li>
+          <li><a href="https://github.com/meazizul/crossingtime/blob/main/docs/INSTALL_GUIDE.md"><strong>Getting the app on your phone</strong><span>Step by step, for iPhone, Android and the browser.</span></a></li>
+          <li><a href="https://github.com/meazizul/crossingtime/blob/main/docs/HOW_IT_WORKS.md"><strong>How it works</strong><span>What each part of the app does, and why.</span></a></li>
+          <li><a href="https://github.com/meazizul/crossingtime/blob/main/PRIVACY.md"><strong>Privacy</strong><span>The app collects nothing. Your practice history stays on your phone.</span></a></li>
+          <li><a href="https://github.com/meazizul/crossingtime/issues/new"><strong>Report a problem</strong><span>Tell us the phone, what you did, and what happened.</span></a></li>
+          <li><a href="https://github.com/meazizul/crossingtime"><strong>Source code</strong><span>CrossingTime is open source, on GitHub.</span></a></li>
+        </ul>
+      </div>
     </section>
 
-    <footer>CrossingTime. Stevens Institute of Technology, with Cindi Lashinsky, COMS. <a href="https://github.com/meazizul/crossingtime/blob/main/PRIVACY.md">Privacy</a>: the app collects nothing.</footer>
+    <section class="band" aria-labelledby="about-h">
+      <div class="wrap">
+        <h2 id="about-h">Who makes it</h2>
+        <p class="intro" style="margin-bottom:1rem">CrossingTime is made at Stevens Institute of Technology together with Orientation and Mobility specialists.</p>
+        <p style="max-width:44rem">It began as the idea and first prototype of <strong>Cindi Lashinsky</strong>, Orientation and Mobility Specialist, who continues to set its requirements and test it. The method draws on the work of <strong>Dona Sauerburger</strong>, Orientation and Mobility Specialist, on crossing streets with no traffic control. <strong>Azizul Haque</strong> builds the app at Stevens Institute of Technology, supervised by <strong>Prof. Jonggi Hong</strong>.</p>
+        <p style="max-width:44rem">The team presented CrossingTime in the session <em>Feeling Time</em> at SOMA/SWOMA 2026 in New Orleans.</p>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>CrossingTime</strong>. Stevens Institute of Technology, with Cindi Lashinsky, COMS.</p>
+      <p><a href="https://apps.apple.com/app/id6819928642">App Store</a> · <a href="#android">Android</a> · <a href="app/">Web version</a> · <a href="https://github.com/meazizul/crossingtime/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/meazizul/crossingtime">GitHub</a></p>
+      <p>The app is for use under the guidance of an Orientation and Mobility Specialist. It does not replace O&amp;M instruction.</p>
+    </div>
+  </footer>
 </body>
 </html>
