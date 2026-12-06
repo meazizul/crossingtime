@@ -746,6 +746,22 @@ html { background: var(--bg); min-height: 100%; }
       text-align: left;
     }
 
+    /* Build 33: the two logos under Help, About. A white plate in every
+       theme, so the logos keep their own colours; sized in em so they grow
+       with the text size. */
+    .about-logos {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9em 1.6em;
+      margin-top: 4px;
+      padding: 0.9em 1em;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .about-logos img { display: block; height: 2.6em; width: auto; max-width: 100%; }
+
     .sr-only {
       position: absolute;
       width: 1px; height: 1px;
