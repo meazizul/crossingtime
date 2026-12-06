@@ -6,7 +6,7 @@
  *
  * Bump CACHE_VERSION whenever www/ changes, or the old files keep being served.
  */
-const CACHE_VERSION = "gapsense-v34";
+const CACHE_VERSION = "gapsense-v35";
 const PRECACHE = [
   "./",
   "./index.html",
