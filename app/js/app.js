@@ -31,7 +31,7 @@ let gsCurrentScreen = "home";
  * and CACHE_VERSION (sw.js). In the native app the real bundle values are
  * read from the App plugin and override these. */
 const GS_APP_VERSION = "1.0";
-const GS_APP_BUILD = "31";
+const GS_APP_BUILD = "32";
 const GS_APP_DATE = "28 November 2026";
 
 async function gsRenderAbout() {
@@ -232,7 +232,7 @@ function gsShowScreen(name) {
 // stops working after its window; a phone already unlocked stays unlocked.
 // After the second presentation the lock is switched off with
 // GS_SESSION_LOCK_ENABLED = false (branch release/no-code).
-const GS_SESSION_LOCK_ENABLED = true;
+const GS_SESSION_LOCK_ENABLED = false;
 const GS_UNLOCK_KEY = "om-session-unlock";
 const GS_SESSION_CODES = [
   { id: "tester",
