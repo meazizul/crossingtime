@@ -17,9 +17,11 @@ test("About names who makes the app", async ({ page }) => {
   const credits = page.locator("#aboutCredits");
   await expect(credits).toBeVisible();
   await expect(credits).toContainText("built by Azizul Haque at the Interactive Computing Lab, Stevens Institute of Technology");
-  await expect(credits).toContainText("Cindi Lashinsky");
+  // Build 35: Prof. Hong right after the lab; Cindi's name as on her certification.
+  await expect(credits).toContainText("Stevens Institute of Technology, with Prof. Jonggi Hong.");
+  await expect(credits).toContainText("first prototype by Cynthia \u201cCindi\u201d Lashinsky, Orientation and Mobility Specialist");
   await expect(credits).toContainText("Dona Sauerburger");
-  await expect(credits).toContainText("Prof. Jonggi Hong supervises");
+  await expect(credits).not.toContainText("supervises");
   expect(errors).toEqual([]);
 });
 
@@ -92,7 +94,7 @@ test("build 34: the three names and the two logos are links that open outside th
   await expect(page.getByRole("link", { name: "Interactive Computing Lab at Stevens" })).toHaveCount(1);
   await expect(page.locator("#aboutLinksNote")).toContainText("open in your browser");
   // Cindi and Dona are named, and Prof. Hong, as before.
-  await expect(page.locator("#aboutCredits")).toContainText("Cindi Lashinsky");
+  await expect(page.locator("#aboutCredits")).toContainText("Cynthia \u201cCindi\u201d Lashinsky");
 });
 
 test("the logos are in the offline cache list", async () => {

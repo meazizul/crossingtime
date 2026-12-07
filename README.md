@@ -12,13 +12,14 @@ learns the *feel* of the duration, not a stopwatch reading.
 
 CrossingTime is built by [**Azizul Haque**](https://azizulhaque.me/) at the
 [Interactive Computing Lab](https://interactivecomputinglab.github.io/),
-[Stevens Institute of Technology](https://www.stevens.edu/), supervised by Prof. Jonggi Hong, together
-with Orientation and Mobility specialists Cindi Lashinsky and Dona
-Sauerburger.
+[Stevens Institute of Technology](https://www.stevens.edu/), with Prof. Jonggi Hong.
+It grew from an idea and first prototype by Cynthia "Cindi" Lashinsky,
+Orientation and Mobility Specialist, and its method draws on the work of Dona
+Sauerburger, Orientation and Mobility Specialist.
 
 ## Origins
 
-CrossingTime began as a copy of **Cindi Lashinsky's CrossingTime (Streets)
+CrossingTime began as a copy of **Cynthia "Cindi" Lashinsky's CrossingTime (Streets)
 repository**, her original proof of concept, and has been refined and expanded
 through ongoing collaboration with her. See [`NOTICE.md`](NOTICE.md).
 

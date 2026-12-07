@@ -8,6 +8,24 @@ than commit history. They are accurate to the day.
 
 ---
 
+## 2026-12-06 (build 35, not released yet) — the credits name Prof. Hong after the lab, and Cynthia "Cindi" Lashinsky by her full name
+
+Asked for by Cindi Lashinsky (her name) and by Azizul (the order of the
+credits) on 6 December 2026.
+
+- **Her name is written Cynthia "Cindi" Lashinsky**, as on her certification:
+  on the home page, in the README and NOTICE, in the guides, and in Help,
+  About. Older entries in this file keep the short form.
+- **The credits now read**: built by Azizul Haque at the Interactive Computing
+  Lab, Stevens Institute of Technology, with Prof. Jonggi Hong; from an idea
+  and first prototype by Cynthia "Cindi" Lashinsky; with the work of Dona
+  Sauerburger behind the method.
+- The home page and the documents changed on 6 December. The change inside
+  the app is build 35, which is in the source but not released: phones and the
+  web app still show build 34 until it is.
+
+---
+
 ## 2026-12-06 (build 34, version 1.0.1) — two separate logos, and links
 
 Asked for by Azizul after seeing build 33 on a phone.

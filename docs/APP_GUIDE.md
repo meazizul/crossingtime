@@ -252,7 +252,7 @@ zero margin. The same check applies to setup links.
 with a short note saying the instructor set it.
 
 ### Students on this phone (build 20)
-For students who practice on the instructor's phone (Cindi Lashinsky, 1
+For students who practice on the instructor's phone (Cynthia "Cindi" Lashinsky, 1
 November 2026). It is the first section of Instructor setup.
 
 - With one student nothing changes. **Add a student** asks for a **student
@@ -332,7 +332,7 @@ the judgment and cancels the estimate; at the street it returns to the street
 pad for the next vehicle, and on the street pad itself it ends the session. A
 cancelled try is recorded and shown in the log and the report as "cancelled
 (not scored)", so the instructor sees it, but it never counts as right or
-wrong and never moves a score or an adaptive margin. (Design: Cindi Lashinsky,
+wrong and never moves a score or an adaptive margin. (Design: Cynthia "Cindi" Lashinsky,
 October 2026.)
 
 ### Sound at the street
@@ -565,7 +565,7 @@ a try, once the sounds and the replay are over. Until build 30 this was the
 tick box "Announce results and describe the sounds", and with it unticked the
 short result was still read out by a screen reader or by "Speak directions
 aloud"; there was no way to have no words at all (tracker 28.10, found by
-Cindi Lashinsky; the three choices were agreed by her on 27 November 2026).
+Cynthia "Cindi" Lashinsky; the three choices were agreed by her on 27 November 2026).
 
 | Choice | What is said after a try |
 |---|---|

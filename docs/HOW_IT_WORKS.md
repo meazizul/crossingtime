@@ -146,7 +146,7 @@ duration, but starting from a moment the person did not choose.
 In Part 1 the person starts the clock themselves, which gives them a rhythm:
 tap now… and now. At a curb nobody hands you the start. You hear a vehicle
 coming, you wait, and at some moment you must judge: *now* is when I would
-finish crossing. Cindi Lashinsky teaches exactly this at the curb ("you hear a
+finish crossing. Cynthia "Cindi" Lashinsky teaches exactly this at the curb ("you hear a
 car coming… wait… now"). The student shows here that they can find "this is my
 time", and in Part 3 they use it to compare.
 
