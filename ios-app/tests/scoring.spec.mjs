@@ -46,7 +46,7 @@ test("comparison score: the last ten JUDGMENTS, even when 'how much' entries sit
   await expect(page.locator("#compareScore")).toContainText("Last 10: 70% correct");
 });
 
-test("adaptive margin: judgments and 'how much' estimates move separate lanes", async ({ page }) => {
+test("adaptive margin: Comparison practice judgments do not move a margin (34.8); 'how much' estimates move their own lane", async ({ page }) => {
   await openApp(page);
   await setTimes(page, "4", "8", "0.4");
   await page.evaluate(() => {
@@ -55,8 +55,9 @@ test("adaptive margin: judgments and 'how much' estimates move separate lanes", 
       gsLogAttempt({ activity: "compare", street: "full", userSec: 9, refSec: 8, diffSec: 1, correct: true, marginSec: 0.4, answer: "longer", expected: "longer" });
     }
   });
-  // Ten good judgments tighten the judgment lane only.
-  expect(await page.evaluate(() => gsEffectiveMargin("compare", "full"))).toBeCloseTo(0.368, 3);
+  // Build 35 (34.8): judgments are scored against the "about the same"
+  // range, not a margin, so ten good ones move nothing.
+  expect(await page.evaluate(() => gsEffectiveMargin("compare", "full"))).toBeCloseTo(0.4, 6);
   expect(await page.evaluate(() => gsEffectiveMargin("compare", "full", true))).toBeCloseTo(0.4, 6);
   // Ten poor "how much" estimates leave the judgment lane where it was.
   await page.evaluate(() => {
@@ -64,7 +65,7 @@ test("adaptive margin: judgments and 'how much' estimates move separate lanes", 
       gsLogAttempt({ activity: "compare", street: "full", userSec: 3, refSec: 1, diffSec: 2, correct: false, marginSec: 0.4, answer: "magnitude", expected: "magnitude" });
     }
   });
-  expect(await page.evaluate(() => gsEffectiveMargin("compare", "full"))).toBeCloseTo(0.368, 3);
+  expect(await page.evaluate(() => gsEffectiveMargin("compare", "full"))).toBeCloseTo(0.4, 6);
   expect(await page.evaluate(() => gsEffectiveMargin("compare", "full", true))).toBeCloseTo(0.4, 6);
   // Ten good estimates tighten the "how much" lane, and it has its own label.
   await page.evaluate(() => {
@@ -74,11 +75,11 @@ test("adaptive margin: judgments and 'how much' estimates move separate lanes", 
   });
   expect(await page.evaluate(() => gsEffectiveMargin("compare", "full", true))).toBeCloseTo(0.368, 3);
   const lanes = await page.evaluate(() => Object.keys(gsLoadAdaptive().lanes).sort());
-  expect(lanes).toEqual(["compare-howmuch:full", "compare:full"]);
+  expect(lanes).toEqual(["compare-howmuch:full"]);
   expect(await page.evaluate(() => gsLaneLabel("compare-howmuch:full"))).toBe("Comparison practice, how much, full street");
   // The report lists both lanes.
   const report = await page.evaluate(() => gsBuildReport());
-  expect(report).toContain("Comparison practice, full street: 0.37s");
+  expect(report).not.toContain("Comparison practice, full street:");
   expect(report).toContain("Comparison practice, how much, full street: 0.37s");
 });
 

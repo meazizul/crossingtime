@@ -59,6 +59,7 @@ public class GSAndroidPlugin extends Plugin {
     private boolean ttsFailed = false;
     private boolean ttsStarting = true;
     private Runnable pendingSpeak = null;
+    private PluginCall pendingSpeakCall = null;
     private AudioDeviceCallback deviceCallback;
     private boolean devicesSeen = false;
     private final Handler speechHandler = new Handler(Looper.getMainLooper());
@@ -130,6 +131,7 @@ public class GSAndroidPlugin extends Plugin {
                 // as not spoken.
                 Runnable waiting = pendingSpeak;
                 pendingSpeak = null;
+                pendingSpeakCall = null;
                 if (waiting != null) speechHandler.post(waiting);
             });
         } catch (RuntimeException error) {
@@ -260,11 +262,17 @@ public class GSAndroidPlugin extends Plugin {
         if (tts != null && !ttsReady && !ttsFailed && ttsStarting) {
             // Still starting (27.15): wait for it, for 3 seconds at most. A
             // newer request replaces an older one that is still waiting.
+            // Build 35 (tracker 34.6): the older one is answered "not spoken"
+            // first, so the page shows its words or hands them to TalkBack
+            // instead of waiting for an answer that never came.
+            if (pendingSpeakCall != null && pendingSpeakCall != call) resolveSpoken(pendingSpeakCall, false);
             final Runnable retry = () -> speak(call);
             pendingSpeak = retry;
+            pendingSpeakCall = call;
             speechHandler.postDelayed(() -> {
                 if (pendingSpeak == retry) {
                     pendingSpeak = null;
+                    pendingSpeakCall = null;
                     resolveSpoken(call, false);
                 }
             }, 3000);

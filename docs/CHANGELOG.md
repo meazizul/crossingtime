@@ -8,6 +8,66 @@ than commit history. They are accurate to the day.
 
 ---
 
+## 2026-12-11 (build 35, not released yet) — VoiceOver stays quiet over the sounds, and the build 34 code review
+
+Found by Cynthia "Cindi" Lashinsky on her iPhone (tracker 31.5, 31.6, from
+5 and 6 December 2026), and by a code review of build 34 (tracker 34.1 to
+34.15, 7 December). Decisions by Azizul on 10 December. Not tried on a phone
+yet: each item waits for a phone check.
+
+- **Nothing is read over a try or a replay (31.5).** Busy buttons no longer
+  say "dimmed". The main buttons keep one name through a try, so VoiceOver
+  does not read them again. "Started" and "Marker recorded" are no longer
+  announced in Practice my timing; the tap tone and the vibration confirm
+  each mark. "Replay" is said only with "Say Replay" on.
+- **No silent wait before a replay (31.5).** When VoiceOver cuts a word
+  short, the replay starts at once; it used to wait up to 2.5 seconds, or 4
+  if VoiceOver never answered.
+- **The street pad is quiet between steps (31.5).** One label for the whole
+  visit, read once. After a swipe nothing more is said, and the cursor is not
+  moved, so the student can tap at once. Nothing is read over the replay.
+- **The swipe pads follow the verbosity level (31.5, Cindi's suggestion).**
+  High: the full instructions and the Direct Touch hint every time. Medium,
+  the default: the first time each pad opens in a visit, then its short name.
+  Low: the short name only.
+- **The ten-minute screen timer (31.6)** hears swipes on the iPhone's own
+  touch area, and its message waits until no sound is playing.
+- **A vehicle during the replay (34.1).** At the street, a swipe left or
+  right during a replay stops the replay and times the new vehicle from that
+  swipe.
+- **How much says its question to VoiceOver (34.2)**: "How much longer? Tap
+  to start, tap again to end."
+- **Switch Control turned on while the app is open (34.3)** now gives
+  buttons at once, also on a pad that is already open.
+- **Interruptions during a replay (34.4).** A call, Siri or an alarm during
+  the replay in Practice my timing or at the street stops the replay and
+  says that the try was saved. Hiding the app stops a street replay too.
+- **Announce cues off (34.5)** gives the screen reader nothing, on iPhone and
+  Android alike, with no silent wait. The note under the box says so.
+- **Android (34.6).** A second speech request while the phone's voice is
+  starting no longer leaves the first one waiting for ever.
+- **One margin rule (34.7).** How much allows the same 0.02 s for the
+  touchscreen as Practice my timing and Comparison preparation.
+- **Adaptive margin (34.8).** Comparison practice answers are scored against
+  the "about the same" range, so they no longer move or show a margin. The
+  How much lane still adapts.
+- **Touch timing on iPhone (34.9).** The swipe area sends when the finger
+  touched down, so the time the message takes to reach the page is no longer
+  counted in the interval.
+- **Lists (34.10).** The Activities list and Progress by activity say they
+  are lists.
+- **Short drop-down choices (34.12)**, so the chosen one fits at large text;
+  the details are in the notes under each box.
+- **A sound that cannot start (34.13)** ends the try, unrecorded, and says so,
+  instead of timing the student against a late sound.
+- **Read it larger with VoiceOver (34.14)**: an action on the iPhone's swipe
+  area when the text is large. While the reading view is open, the swipe area
+  steps aside, so no touch on the view can count as an answer.
+- **Answer with buttons instead of swipes (34.15)**: a new setting under
+  Accessibility, for any student, whatever the instructor chose.
+
+---
+
 ## 2026-12-06 (build 35, not released yet) — the credits name Prof. Hong after the lab, and Cynthia "Cindi" Lashinsky by her full name
 
 Asked for by Cindi Lashinsky (her name) and by Azizul (the order of the

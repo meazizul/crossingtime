@@ -9,6 +9,7 @@
      *   om-a11y-announce-cues, (om-a11y-sync-visual-replay until build 19),
      *   om-a11y-outside-visual-variant, om-a11y-user-flash-contrast,
      *   om-a11y-say-replay (build 15), om-a11y-verbosity (build 20),
+     *   om-a11y-pad-buttons (build 35, tracker 34.15),
      *   om-a11y-results-words and om-a11y-results-words-<activity>
      *   (build 31; until build 30 om-a11y-describe-sounds and
      *   om-a11y-describe-<activity>), om-results-tries-<activity> (build 31)
@@ -49,6 +50,7 @@
     const a11yHighContrast = document.getElementById("a11yHighContrast");
     const a11yFocusBoost = document.getElementById("a11yFocusBoost");
     const a11yAnnounceCues = document.getElementById("a11yAnnounceCues");
+    const a11yPadButtons = document.getElementById("a11yPadButtons");
     const a11ySelfVoice = document.getElementById("a11ySelfVoice");
     const a11ySayReplay = document.getElementById("a11ySayReplay");
     const a11yVerbosity = document.getElementById("a11yVerbosity");
@@ -126,6 +128,7 @@
       a11yHighContrast,
       a11yFocusBoost,
       a11yAnnounceCues,
+      a11yPadButtons,
       a11ySelfVoice,
       a11ySayReplay,
       a11yResultsWords,
@@ -1095,23 +1098,28 @@
     }
 
     /* Run fn once the audio clock is running. At once, in the same step,
-     * when it already is (the usual case). If it will not start within
-     * maxMs, fn runs anyway: the try is not held for ever. */
-    function gsWhenAudioRunning(fn, maxMs = 1500) {
-      if (gsAudioRunning()) { fn(); return; }
+     * when it already is (the usual case), or with Visual only, where no
+     * sound is timed. Build 35 (tracker 34.13): if the clock will not start
+     * within maxMs, fn does NOT run: the try would be timed or scored against
+     * a sound that started late or not at all. onFail runs instead, and the
+     * caller ends the try unrecorded and says why. */
+    function gsWhenAudioRunning(fn, maxMs = 1500, onFail = null) {
+      if (a11ySettings.outputMode === "visual-only" || gsAudioRunning()) { fn(); return; }
       const context = audioContext;
       let done = false;
       let poll = null;
       let limit = null;
-      const go = () => {
+      const finish = (running) => {
         if (done) return;
         done = true;
         clearInterval(poll);
         clearTimeout(limit);
-        fn();
+        if (running) fn();
+        else if (typeof onFail === "function") onFail();
       };
+      const go = () => finish(true);
       poll = setInterval(() => { if (context.state === "running") go(); }, 20);
-      limit = setTimeout(go, maxMs);
+      limit = setTimeout(() => finish(context.state === "running"), maxMs);
       try {
         const pending = context.resume();
         if (pending && typeof pending.then === "function") pending.then(() => { if (context.state === "running") go(); }, () => {});
@@ -1364,17 +1372,20 @@
      * Busy, not disabled (tracker 12.27). While a try or a replay plays the
      * main button must stay focusable: a disabled control drops VoiceOver's
      * cursor to the first item on the screen, which is Back, after every
-     * try. aria-disabled keeps the button where it is; each click handler
-     * checks gsIsBusy and ignores the press.
+     * try. Each click handler checks gsIsBusy and ignores the press.
+     * Build 35 (tracker 31.5): the busy state lives in the app only, not in
+     * aria-disabled. VoiceOver read aria-disabled as "dimmed" the moment the
+     * student pressed, over the sample and the replay (Cindi, 5 Dec 2026).
      */
     function gsSetBusy(button, busy) {
       if (!button) return;
-      button.setAttribute("aria-disabled", String(Boolean(busy)));
+      button.removeAttribute("aria-disabled");
+      if (busy) button.dataset.gsBusy = "true"; else delete button.dataset.gsBusy;
       button.classList.toggle("is-busy", Boolean(busy));
     }
 
     function gsIsBusy(button) {
-      return Boolean(button) && button.getAttribute("aria-disabled") === "true";
+      return Boolean(button) && button.dataset.gsBusy === "true";
     }
 
     /* ---------------- Setup / timing ---------------- */
@@ -2336,10 +2347,19 @@
       // Practice times the student's own taps against each other; no sound
       // is being timed, so the headphone delay plays no part here. Only a
       // small allowance for the touchscreen remains.
-      const timingEpsilon = 0.02;
       const marginSec = marginFor(activity, street);
-      const feedbackType = diff <= marginSec + timingEpsilon ? "acceptable" : "outside";
+      const feedbackType = gsWithinMargin(diff, marginSec) ? "acceptable" : "outside";
       return { diff, feedbackType, marginSec };
+    }
+
+    /* Tracker 34.7 (build 35): one rule for "within the margin" in every
+     * activity timed by touch. The 0.02 s allows for the touchscreen: a
+     * press is read a frame or so after the finger lands. How much used the
+     * margin alone, so 0.41 s was inside a 0.4 s margin in Practice my
+     * timing and Comparison preparation and outside it in How much. */
+    const GS_TOUCH_ALLOWANCE_SEC = 0.02;
+    function gsWithinMargin(errorSec, marginSec) {
+      return Math.abs(errorSec) <= marginSec + GS_TOUCH_ALLOWANCE_SEC;
     }
 
     /* ---------------- Visual replay ---------------- */
@@ -2539,7 +2559,7 @@
       actionBtn.classList.remove("idle");
       actionBtn.classList.add("running");
       gsSetBusy(actionBtn, true);
-      setActionButtonLabel("Exemplar");
+      actionBtnLabel.textContent = "Exemplar";   // visible only: the name stays "Begin" (31.5)
       setActionButtonHint("Listen");
       const sequenceLabel = labels.join(" to ");
       setStatus(`Playing exemplar: ${sequenceLabel}.`);
@@ -3246,8 +3266,25 @@
 
     function gsButtonsNeeded() {
       if (typeof window.__gsButtonsNeeded === "boolean") return window.__gsButtonsNeeded;
+      // Tracker 34.15 (build 35): the student's own choice, under
+      // Accessibility, Answering. For anyone who finds swiping hard but uses
+      // none of the technologies below (iPhone Voice Control cannot be
+      // detected at all). It applies whatever the instructor chose.
+      if (gsStudentWantsButtons()) return true;
       if (gsAssistive.switchControl || gsAssistive.switchAccess || gsAssistive.voiceAccess) return true;
       return nativePlatform === "android" && isNativeShell && gsScreenReaderOn();
+    }
+
+    function gsStudentWantsButtons() {
+      try { return localStorage.getItem("om-a11y-pad-buttons") === "true"; } catch (error) { return false; }
+    }
+
+    /* Tracker 34.3 (build 35): when the need for buttons changes while a pad
+     * is open (Switch Control or TalkBack turned on with the Accessibility
+     * Shortcut, or the setting above), the open pad is drawn again at once,
+     * not only the next one. */
+    function gsAfterAssistiveChange(before) {
+      if (gsButtonsNeeded() !== before && typeof gsPadsRefreshMode === "function") gsPadsRefreshMode();
     }
 
     function gsRefreshScreenReader() {
@@ -3255,8 +3292,10 @@
       if (!plugin) { gsScreenReaderAnswered(); return Promise.resolve(gsScreenReaderOn()); }
       try {
         return Promise.resolve(plugin.accessibilityStatus()).then((status) => {
+          const before = gsButtonsNeeded();
           if (status && typeof status.screenReader === "boolean") gsScreenReaderRunning = status.screenReader;
           gsNoteAssistive(status);
+          gsAfterAssistiveChange(before);
           gsScreenReaderAnswered();
           return gsScreenReaderOn();
         }).catch(() => { gsScreenReaderAnswered(); return gsScreenReaderOn(); });
@@ -3270,8 +3309,10 @@
       if (!plugin || typeof plugin.addListener !== "function") return;
       try {
         plugin.addListener("screenReader", (event) => {
+          const before = gsButtonsNeeded();
           if (typeof event?.screenReader === "boolean") gsScreenReaderRunning = event.screenReader;
           gsNoteAssistive(event);
+          gsAfterAssistiveChange(before);
         });
       } catch (error) { /* older shell: checked again on return to the app */ }
     })();
@@ -3293,28 +3334,28 @@
     function gsScreenReaderSay(text, { onDone = null } = {}) {
       let finished = false;
       const done = () => { if (finished) return; finished = true; if (typeof onDone === "function") onDone(); };
-      if (!text || document.hidden) { if (onDone) setTimeout(done, 0); return; }
+      // Tracker 34.5 (build 35): with "Announce cues" off nothing goes to
+      // VoiceOver or TalkBack, on any phone, and nothing waits for words
+      // that were never sent.
+      if (!text || document.hidden || !a11ySettings.announceCues) { if (onDone) setTimeout(done, 0); return; }
       const estimateMs = gsScreenReaderWaitSec(text) * 1000;
       // Build 27: if the screen reader never says it has finished (it can
       // drop an announcement while it is reading something else), move on
       // after a few seconds instead of up to 16, which looked like a press
       // that did nothing (Sharon Zenger, iPhone, Nov 2026).
-      const capMs = Math.max(4000, estimateMs * 2 + 1000);
+      // Build 35 (31.5): 2.5 s at least, not 4 s, for a short word such as
+      // "Replay" that VoiceOver dropped: a silence of several seconds before
+      // the replay (Cindi, 5 Dec 2026).
+      const capMs = Math.max(2500, estimateMs * 2 + 1000);
       const plugin = nativePlatform === "ios" ? GSNativePlugin : null;
       if (plugin && typeof plugin.announce === "function") {
         try {
-          // Tracker 27.20: "finished: false" means VoiceOver dropped or cut
-          // the words, and may still be talking. Wait out the time the
-          // words should take (at least 0.6 s, at most 2.5 s more) rather
-          // than start the tones over them.
-          const askedAt = performance.now();
-          Promise.resolve(plugin.announce({ text, timeoutSec: capMs / 1000 })).then((result) => {
-            if (result && result.finished === false) {
-              setTimeout(done, Math.min(2500, Math.max(600, estimateMs - (performance.now() - askedAt))));
-            } else {
-              done();
-            }
-          }, done);
+          // "finished: false" means VoiceOver cut the words: the student
+          // swiped or tapped, which stops VoiceOver. Build 35 (tracker 31.5,
+          // Cindi 5 Dec 2026): go on at once. Waiting out the time the words
+          // would have taken (27.20) left several seconds of silence before
+          // the replay, which does not happen with VoiceOver off.
+          Promise.resolve(plugin.announce({ text, timeoutSec: capMs / 1000 })).then(() => done(), done);
           setTimeout(done, capMs + 500);   // never stuck, even if the shell is
           return;
         } catch (error) { /* fall through to the live region */ }
@@ -3355,8 +3396,17 @@
      * being read means no replay. Without a screen reader, or with "Say
      * Replay" off, the replay starts at once, as before. */
     function gsReplayWordFirst() {
-      return Boolean(a11ySettings.sayReplay) && gsScreenReaderOn();
+      return Boolean(a11ySettings.sayReplay) && gsScreenReaderOn() && Boolean(a11ySettings.announceCues);
     }
+    /* How long after the audio clock a sound is actually heard: the output
+     * delay, large with Bluetooth headphones. Words after a replay wait for
+     * it, so they do not come over the last sound (build 35, 31.5). */
+    function gsHeardDelaySec() {
+      if (!audioContext) return 0;
+      const delay = (Number(audioContext.baseLatency) || 0) + (Number(audioContext.outputLatency) || 0);
+      return Number.isFinite(delay) ? Math.min(0.5, Math.max(0, delay)) : 0;
+    }
+
     function gsReplayAfterWord(run, then, { stillWanted = () => true } = {}) {
       const start = (intro) => {
         const doneAt = run(intro);
@@ -3377,6 +3427,8 @@
      * already put it there (Practice's replay_start cue). */
     function gsReplayIntro({ announced = false } = {}) {
       if (!a11ySettings.sayReplay) return 0;
+      // Announce cues off (34.5): nothing is sent, so nothing to wait for.
+      if (gsScreenReaderOn() && !a11ySettings.announceCues) return 0;
       if (gsScreenReaderOn() || !gsCanSpeakAloud()) {
         if (!announced) announceScreenReader("Replay.", { force: true, speak: false });
         // Long enough for "Replay" at a slow speaking rate (tracker 22.8;
@@ -3827,12 +3879,18 @@
         lockSettings(true);
         markerTimes = [0];
         stage = 1;
-        setActionButtonLabel("Mark");
+        // Build 35 (31.5): the button keeps its name, "Begin", through the
+        // try; "Mark" is shown. A new name was read by VoiceOver at once,
+        // while the student was timing.
+        actionBtnLabel.textContent = "Mark";
         setActionButtonHint("Tap at each point");
         playStudentTone();
         actionBtn.classList.remove("idle");
         actionBtn.classList.add("running");
-        emitCue("start", { mode: currentMode });
+        // Build 35 (tracker 31.5, Cindi 6 Dec 2026): "Started" is not read.
+        // The student hears and feels their own tap; the words came while
+        // they were timing.
+        emitCue("start", { mode: currentMode, skipAnnounce: true });
         updateNextPrompt();
         updateMarkerStates();
         return;
@@ -3844,12 +3902,18 @@
       stage += 1;
       const markedLabel = modes[currentMode].labels[stage - 1];
       // skipBanner: the banner text is owned by updateNextPrompt / the replay
-      // message below. Haptics and the screen-reader announcement still fire.
-      emitCue("marker", { stageLabel: markedLabel, skipBanner: true });
+      // message below. Haptics still fire. Build 35 (31.5): nothing is
+      // announced. "Marker recorded: Halfway" was spoken while the student
+      // timed, and the last one over the replay; the tap tone and the
+      // vibration already confirm each mark.
+      emitCue("marker", { stageLabel: markedLabel, skipBanner: true, skipAnnounce: true });
 
       if (stage >= modes[currentMode].labels.length) {
         gsSetBusy(actionBtn, true);
-        setActionButtonLabel("Replay");
+        // Build 35 (31.5): only the visible label changes. A new accessible
+        // name on the button just pressed is read by VoiceOver ("Replay"),
+        // over the replay.
+        actionBtnLabel.textContent = "Replay";
         setActionButtonHint("Listen");
         setStatus("Replaying your markers and the reference.");
         updateMarkerStates();
@@ -3867,7 +3931,11 @@
       // Build 25 (tracker 22.8): with a screen reader the word "Replay" goes
       // through it first, and the replay is scheduled once it is over.
       const wordFirst = gsReplayWordFirst();
-      emitCue("replay_start", { referenceTimes: reference, markerTimes, skipAnnounce: wordFirst });
+      // Build 35 (31.5): the word "Replay" is said only by the paths below,
+      // and only with Say Replay on. This cue used to announce it as well
+      // whenever the word did not go first, so VoiceOver said "Replay" with
+      // Say Replay off.
+      emitCue("replay_start", { referenceTimes: reference, markerTimes, skipAnnounce: true });
       gsBeginQuiet();
       if (wordFirst) {
         const token = ++practiceReplayToken;
@@ -3882,7 +3950,7 @@
       // The word takes the place of most of the old lead-in: half a second of
       // silence after it, instead of a second and a half on top (build 18;
       // Azizul found the wait before the replay long).
-      const intro = gsReplayIntro({ announced: true });
+      const intro = gsReplayIntro();   // the cue no longer says it (build 35)
       scheduleReplay(intro > 0 ? intro + 0.5 : TEST_TUNING.replayLeadInSec, reference, labels, markerTimes);
     }
 
@@ -4034,6 +4102,24 @@
       clearTimeout(replayTimeout);
       if (busy) resetState("Ready.");
     }
+
+    /* Tracker 34.4 (build 35): Siri, a call, an alarm or headphones
+     * connecting take the sound during the replay of the student's marks.
+     * On iPhone the sound then resumes late while the vibration and the
+     * screen run on time, so what the student hears and feels no longer
+     * match. The replay stops and says so. The try was saved before the
+     * replay (or, if the word "Replay" was still being read, is saved when
+     * it ends), so nothing is lost. */
+    window.addEventListener("gs-audio-interrupted", () => {
+      if (!(started && gsIsBusy(actionBtn))) return;
+      clearTimeout(replayTimeout);
+      stopAllSound();
+      const message = "The sound was interrupted during the replay. Your try was saved.";
+      resetState();
+      setStatus(message, "warn");
+      renderPracticeScore();
+      announceScreenReader(message);
+    });
 
     /* ---------------- Cues ---------------- */
     function emitCue(type, detail = {}) {
@@ -4478,6 +4564,16 @@
       localStorage.setItem("om-a11y-focus-boost", String(a11ySettings.focusBoost));
       applyA11ySettings();
     });
+
+    if (a11yPadButtons) {
+      a11yPadButtons.checked = gsStudentWantsButtons();
+      a11yPadButtons.addEventListener("change", () => {
+        const before = gsButtonsNeeded();
+        try { localStorage.setItem("om-a11y-pad-buttons", String(a11yPadButtons.checked)); } catch (error) { /* kept for this visit */ }
+        gsAfterAssistiveChange(before);
+        gsConfirmSetting(a11yPadButtons.checked ? "Answer with buttons on." : "Answer with buttons off.");
+      });
+    }
 
     a11yAnnounceCues.addEventListener("change", () => {
       a11ySettings.announceCues = a11yAnnounceCues.checked;

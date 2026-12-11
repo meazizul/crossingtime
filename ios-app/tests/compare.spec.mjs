@@ -18,7 +18,7 @@ async function untilIdle(page) {
 
 async function playUntilAnswering(page) {
   await page.click("#compareStartBtn");
-  await expect(page.locator("#compareStartBtn")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("#compareStartBtn")).toHaveAttribute("data-gs-busy", "true");
   for (let i = 0; i < 100; i += 1) {
     await page.clock.runFor(200);
     if (await page.evaluate(() => gsCompareState.phase === "answering")) break;
@@ -154,7 +154,7 @@ test("a wrong answer: result sound and shape at once, then the judgment replay, 
   expect(log[0]).toMatchObject({ activity: "compare", answer: wrong, expected, correct: false, marginSec: 0.4 });
 
   await untilIdle(page);
-  await expect(page.locator("#compareStartBtn")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#compareStartBtn")).not.toHaveAttribute("data-gs-busy", "true");
   await expect(page.locator("#compareStartBtn")).toBeFocused();
   expect(await statusText(page, "compareStatusText")).toBe("Press Play for another.");
   expect(await page.evaluate(() => suppressSrAnnouncements)).toBe(false);
@@ -335,7 +335,7 @@ test("leaving mid-trial cancels everything", async ({ page }) => {
   await expect(page.locator("#answerOverlay")).toBeHidden();
   expect(await page.evaluate(() => document.getElementById("appMain").inert)).toBe(false);
   await page.evaluate(() => gsShowScreen("compare"));
-  await expect(page.locator("#compareStartBtn")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#compareStartBtn")).not.toHaveAttribute("data-gs-busy", "true");
   expect(errors).toEqual([]);
 });
 
@@ -345,7 +345,7 @@ test("pressing Play again while a trial is running does nothing: no overlap, no 
   await page.click("#compareStartBtn");
   await page.clock.runFor(600);
   const samples = await page.evaluate(() => window.__sounds.filter((s) => s.kind === "sample").length);
-  // Build 14: the button is busy (aria-disabled), not disabled, so VoiceOver
+  // Build 14: the button is busy (data-gs-busy since build 35; aria-disabled until 34), not disabled, so VoiceOver
   // keeps its place on it; a press while busy is ignored (12.27).
   await page.click("#compareStartBtn", { force: true });
   await page.evaluate(() => gsCompareBegin());

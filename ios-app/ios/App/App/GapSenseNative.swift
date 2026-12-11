@@ -94,6 +94,7 @@ public class GSNativePlugin: CAPPlugin, CAPBridgedPlugin {
     private var routeObserver: NSObjectProtocol?
     private var interruptionObserver: NSObjectProtocol?
     private var voiceOverObserver: NSObjectProtocol?
+    private var switchControlObserver: NSObjectProtocol?
     private var announcementObserver: NSObjectProtocol?
     /// Calls waiting for VoiceOver to finish an announcement, by its text.
     private var pendingAnnouncements: [String: [CAPPluginCall]] = [:]
@@ -134,7 +135,15 @@ public class GSNativePlugin: CAPPlugin, CAPBridgedPlugin {
         voiceOverObserver = NotificationCenter.default.addObserver(
             forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.notifyListeners("screenReader", data: ["screenReader": UIAccessibility.isVoiceOverRunning])
+            self?.notifyAssistiveStatus()
+        }
+        // Build 35 (tracker 34.3): Switch Control turned on or off while the
+        // app is open. The page shows answer buttons on the pad at once,
+        // including a pad already open, not only after the next launch.
+        switchControlObserver = NotificationCenter.default.addObserver(
+            forName: UIAccessibility.switchControlStatusDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.notifyAssistiveStatus()
         }
         // Build 24 (tracker 22.8): VoiceOver says when it has finished an
         // announcement, so the page can start timing tones after the words,
@@ -168,6 +177,9 @@ public class GSNativePlugin: CAPPlugin, CAPBridgedPlugin {
             NotificationCenter.default.removeObserver(observer)
         }
         if let observer = voiceOverObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        if let observer = switchControlObserver {
             NotificationCenter.default.removeObserver(observer)
         }
         if let observer = announcementObserver {
@@ -282,6 +294,14 @@ public class GSNativePlugin: CAPPlugin, CAPBridgedPlugin {
     /// accessibilityStatus (build 15): is VoiceOver running? The page then
     /// hands the replay word and the sound descriptions to VoiceOver's own
     /// voice instead of speaking them itself.
+    /// Both states in one event, so the page never has half the picture.
+    private func notifyAssistiveStatus() {
+        notifyListeners("screenReader", data: [
+            "screenReader": UIAccessibility.isVoiceOverRunning,
+            "switchControl": UIAccessibility.isSwitchControlRunning
+        ])
+    }
+
     @objc func accessibilityStatus(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             call.resolve([
@@ -338,7 +358,7 @@ public class GSNativePlugin: CAPPlugin, CAPBridgedPlugin {
         let focus = call.getBool("focus") ?? false
         let actions: [(String, String)] = (call.getArray("actions") ?? []).compactMap { item in
             guard let entry = item as? [String: Any], let name = entry["name"] as? String, let kind = entry["kind"] as? String,
-                  !name.isEmpty, ["up", "down", "left", "right", "tap"].contains(kind) else { return nil }
+                  !name.isEmpty, ["up", "down", "left", "right", "tap", "read"].contains(kind) else { return nil }
             return (name, kind)
         }
         DispatchQueue.main.async { [weak self] in
@@ -350,23 +370,32 @@ public class GSNativePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             if self.directTouch == nil {
                 let view = GSDirectTouchView(frame: .zero)
-                view.onGesture = { [weak self] kind, durationMs, dx, dy in
-                    self?.notifyListeners("directTouch", data: ["kind": kind, "durationMs": durationMs, "dx": dx, "dy": dy])
+                view.onGesture = { [weak self] kind, durationMs, dx, dy, downEpochMs in
+                    self?.notifyListeners("directTouch", data: ["kind": kind, "durationMs": durationMs, "dx": dx, "dy": dy, "downEpochMs": downEpochMs])
                 }
                 self.directTouch = view
             }
             guard let view = self.directTouch else { call.resolve(["shown": false]); return }
+            let added = view.superview !== webView || view.isHidden
             if view.superview !== webView { webView.addSubview(view) }
-            view.frame = CGRect(x: x, y: y, width: width, height: height)
+            let frame = CGRect(x: x, y: y, width: width, height: height)
+            let moved = view.frame != frame
+            view.frame = frame
             view.accessibilityLabel = label
-            view.accessibilityHint = hint
+            view.accessibilityHint = hint.isEmpty ? nil : hint
             // Build 28 (tracker 27.13): the pad's answers by name, for
             // VoiceOver's actions and Switch Control's menu.
             view.setActions(actions)
             view.isHidden = false
             webView.bringSubviewToFront(view)
             // Tell VoiceOver. With focus the cursor moves onto the area.
-            UIAccessibility.post(notification: .layoutChanged, argument: focus ? view : nil)
+            // Build 35 (tracker 31.5): only when the area is new, has moved,
+            // or the cursor is to move onto it. A new label or new actions
+            // alone say nothing: every notification made VoiceOver read the
+            // label and the hint again, over the vehicle and the replay.
+            if focus || added || moved {
+                UIAccessibility.post(notification: .layoutChanged, argument: focus ? view : nil)
+            }
             call.resolve(["shown": true, "focused": focus])
         }
     }
@@ -982,7 +1011,9 @@ enum GSSelfTest {
 /// (36 pt; vertical wins a tie). The page gets the result as an event and
 /// times the vehicle from the touch-down, not the lift.
 final class GSDirectTouchView: UIView {
-    var onGesture: ((String, Double, Double, Double) -> Void)?
+    /// kind, how long the finger was down (ms), movement, and when it touched
+    /// down as wall-clock milliseconds (0 for an action chosen by name).
+    var onGesture: ((String, Double, Double, Double, Double) -> Void)?
 
     /// Named actions that stand for the pad's gestures ("Longer" = swipe up).
     /// Chosen from VoiceOver's actions or Switch Control's menu, each sends
@@ -990,7 +1021,7 @@ final class GSDirectTouchView: UIView {
     func setActions(_ specs: [(String, String)]) {
         accessibilityCustomActions = specs.map { spec in
             UIAccessibilityCustomAction(name: spec.0) { [weak self] _ in
-                self?.onGesture?(spec.1, 0, 0, 0)
+                self?.onGesture?(spec.1, 0, 0, 0, 0)
                 return true
             }
         }
@@ -1025,6 +1056,12 @@ final class GSDirectTouchView: UIView {
         let dx = end.x - start.x
         let dy = end.y - start.y
         let durationMs = max(0, (touch.timestamp - startTime) * 1000)
+        // Tracker 34.9 (build 35): when the finger touched down, on the wall
+        // clock the page also reads, so the time the message takes to reach
+        // the page is not counted in the interval. touch.timestamp counts
+        // from the same start as systemUptime.
+        let agoSec = max(0, ProcessInfo.processInfo.systemUptime - startTime)
+        let downEpochMs = (Date().timeIntervalSince1970 - agoSec) * 1000
         let kind: String
         if abs(dx) < minSwipe && abs(dy) < minSwipe {
             kind = "tap"
@@ -1035,7 +1072,10 @@ final class GSDirectTouchView: UIView {
         }
         trackedTouch = nil
         startPoint = nil
-        onGesture?(kind, durationMs, Double(dx), Double(dy))
+        // Build 35 (31.5): once the student has swiped or tapped, the Direct
+        // Touch hint is not read again on this pad.
+        accessibilityHint = nil
+        onGesture?(kind, durationMs, Double(dx), Double(dy), downEpochMs)
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -1046,7 +1086,7 @@ final class GSDirectTouchView: UIView {
     /// VoiceOver's two-finger scrub ("go back") on the area: the page does
     /// what the pad's Back button does (tracker 13.7).
     override func accessibilityPerformEscape() -> Bool {
-        onGesture?("escape", 0, 0, 0)
+        onGesture?("escape", 0, 0, 0, 0)
         return true
     }
 }

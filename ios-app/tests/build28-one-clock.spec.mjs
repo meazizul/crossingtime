@@ -43,7 +43,7 @@ test("placing a late sound: what is left of its delay; past its start, a steady 
   expect(r.gone).toBeNull();
 });
 
-test("gsWhenAudioRunning: at once when the clock runs; with the clock stopped it waits until it runs; it never waits for ever", async ({ page }) => {
+test("gsWhenAudioRunning: at once when the clock runs; with the clock stopped it waits until it runs; it never waits for ever, and a clock that never starts cancels instead of running (34.13)", async ({ page }) => {
   await openApp(page);
   const running = await page.evaluate(() => { ensureAudioContext(); let called = false; gsWhenAudioRunning(() => { called = true; }); return called; });
   expect(running).toBe(true);                                // same step: nothing changes in the usual case
@@ -58,15 +58,29 @@ test("gsWhenAudioRunning: at once when the clock runs; with the clock stopped it
   expect(waited.state).toBe("running");
   expect(waited.ms).toBeGreaterThan(120);
   expect(waited.ms).toBeLessThan(1200);
-  // A clock that will not start: the limit ends the wait.
+  // A clock that will not start: the limit ends the wait. Build 35 (34.13):
+  // the try is not run against a late sound; the failure path runs instead.
   const stuck = await page.evaluate(async () => {
     await audioContext.suspend();
     audioContext.resume = () => new Promise(() => {});
     const t0 = performance.now();
-    return new Promise((resolve) => gsWhenAudioRunning(() => resolve(performance.now() - t0), 300));
+    return new Promise((resolve) => gsWhenAudioRunning(
+      () => resolve({ ran: true, ms: performance.now() - t0 }),
+      300,
+      () => resolve({ ran: false, ms: performance.now() - t0 })
+    ));
   });
-  expect(stuck).toBeGreaterThan(280);
-  expect(stuck).toBeLessThan(700);
+  expect(stuck.ran).toBe(false);
+  expect(stuck.ms).toBeGreaterThan(280);
+  expect(stuck.ms).toBeLessThan(700);
+  // With Visual only no sound is timed, so nothing waits for the clock.
+  const visual = await page.evaluate(() => {
+    a11ySettings.outputMode = "visual-only";
+    let called = false;
+    gsWhenAudioRunning(() => { called = true; }, 300, () => {});
+    return called;
+  });
+  expect(visual).toBe(true);
 });
 
 test("a touch or a key starts a stopped audio clock again", async ({ page }) => {

@@ -173,7 +173,7 @@ test("12.27: after a try in Comparison practice, focus is still on Play, which w
   });
   await page.focus("#compareStartBtn");
   await page.click("#compareStartBtn");
-  await expect(page.locator("#compareStartBtn")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("#compareStartBtn")).toHaveAttribute("data-gs-busy", "true");
   expect(await page.evaluate(() => document.getElementById("compareStartBtn").disabled)).toBe(false);
   await waitUntil(page, () => gsCompareState.phase === "answering", { ms: 20000, step: 200 });
   await expect(page.locator("#answerSurface")).toBeFocused();
@@ -187,22 +187,22 @@ test("12.27: Comparison preparation and Practice keep their button focusable thr
   await openApp(page);
   await setTimes(page, "4", "8", "0.4");
   await page.evaluate(() => { gsShowScreen("signal"); gsSignalState.phase = "timing"; gsSignalResolve(4.1); });
-  await expect(page.locator("#signalBtn")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("#signalBtn")).toHaveAttribute("data-gs-busy", "true");
   expect(await page.evaluate(() => document.getElementById("signalBtn").disabled)).toBe(false);
   await tick(page, 9000);
-  await expect(page.locator("#signalBtn")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#signalBtn")).not.toHaveAttribute("data-gs-busy", "true");
   await page.evaluate(() => gsShowScreen("practice"));
   await page.click("#actionBtn");
   await tick(page, 4000);
   await page.click("#actionBtn");
-  await expect(page.locator("#actionBtn")).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator("#actionBtn")).toHaveAttribute("data-gs-busy", "true");
   expect(await page.evaluate(() => document.getElementById("actionBtn").disabled)).toBe(false);
   // A press while busy does nothing: no extra mark, no restart.
   const before = await page.evaluate(() => [stage, markerTimes.length]);
   await page.click("#actionBtn", { force: true });
   expect(await page.evaluate(() => [stage, markerTimes.length])).toEqual(before);
   await tick(page, 8000);
-  await expect(page.locator("#actionBtn")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#actionBtn")).not.toHaveAttribute("data-gs-busy", "true");
 });
 
 test("12.29, revised in build 15: the result is said only after its sound, the replay waits for the words, and each page explains its replay up front", async ({ page }) => {

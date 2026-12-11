@@ -552,6 +552,20 @@ waits as long as slow speech would take.
 | **Medium** (default) | Directions, "Replay" before each replay, the result and the replay in words afterwards (Results in words: Full). What builds 15 to 19 did |
 | **Low** | The basics: screens say only their name; no "Replay", and only the short result after a try (Results in words: Short). The result still shows |
 
+**The swipe pads follow the level too (build 35, tracker 31.5).** What a
+pad's swipe area says to VoiceOver or TalkBack when the cursor lands on it:
+
+| Level | What the swipe area says |
+|---|---|
+| **High** | Its full instructions every time, then the hint about Direct Touch in the VoiceOver rotor |
+| **Medium** (default) | The full instructions and the hint the first time each pad opens in a visit to the screen; after that only its short name: "Answer area", "Street", or the How much question ("How much longer?") |
+| **Low** | Only the short name, never the hint |
+
+At the street the swipe area keeps one label for the whole visit, with both
+steps in it ("swipe left or right... then tap when it passes"). It is not
+read again after a swipe, and VoiceOver's cursor stays on it from vehicle to
+vehicle, so nothing is read over a vehicle or a replay.
+
 **Say "Replay" before each replay** (on by default, build 15) and **Results
 in words** are the two parts that slow a practised user down. Choosing a
 level sets both: High and Medium set Results in words to Full, Low sets it to
@@ -595,11 +609,37 @@ room (Cindi, 15 Nov 2026). Each page starts from the current choice. Choosing
 a verbosity level resets every page to that level.
 
 ### Screen reader
-**Announce cues** controls spoken feedback. Prompts and results are spoken
-straight away; announcements are **paused only while a replay plays**, so
-VoiceOver does not talk over the timing tones. This is intentional: the tones
-are the content. The word "Replay" before the tones and the description after
-them are the two exceptions, and both are placed so they never overlap a tone.
+**Announce cues** (ticked by default) decides whether the app gives anything
+to VoiceOver or TalkBack. Ticked: directions, "Replay" and the results in
+words go to the screen reader, never over a sound being timed or a replay.
+The word "Replay" before the tones and the description after them are placed
+so they never overlap a tone. Unticked (build 35, tracker 34.5): the app
+gives the screen reader nothing at all, on iPhone and on Android alike, and
+nothing waits for words that were not sent. The sounds and the vibration
+still carry the result, and the app's own voice ("Speak directions aloud")
+is not affected. Until build 34, VoiceOver still got "Replay" and the results
+with the box unticked, and TalkBack users got a silent pause instead.
+
+Buttons that are busy during a try or a replay are no longer marked as
+unavailable to the screen reader (build 35, tracker 31.5): VoiceOver said
+"dimmed" over the sample and the replay. A press while busy is still
+ignored. The main buttons also keep one name through a try ("Begin",
+"Ready...", "Play a sample warning time"); only what is shown changes, so
+VoiceOver does not read the button again while the student is timing.
+
+### Answering
+**Answer with buttons instead of swipes** (off by default, build 35, tracker
+34.15). The answer pads show buttons (Longer, Shorter, About the same; From
+the left, From the right; It passed, It never came) in place of the swipe
+area, whatever the instructor chose for swipes. For a student who finds
+swiping hard. Buttons also appear by themselves when Switch Control, Switch
+Access, Voice Access or TalkBack is on; since build 35 a pad that is already
+open changes at once when one of them is turned on (tracker 34.3).
+
+**Read it larger with VoiceOver** (build 35, tracker 34.14). With large text,
+the iPhone's swipe area has one more action in the VoiceOver actions rotor
+and in Switch Control's menu: "Read it larger". It opens the same reading
+view as a press and hold, and never counts as an answer.
 
 ### Siri and shortcuts
 On iPhone, say "Practice my timing in CrossingTime", "Comparison preparation in

@@ -285,9 +285,15 @@ your screen reader reads these words. At Low, the app uses Short.
 high-contrast setting.
 
 **Announce cues.** This is for screen reader users. It is on by default.
+When it is on, the app gives directions and results to your screen reader.
+When it is off, the app gives your screen reader nothing. The sounds and the
+vibration still tell you the result.
 
 The app goes quiet during playback on purpose. Your screen reader will not talk
 over the sounds. This is not a fault. The sounds are the lesson.
+
+**Answer with buttons instead of swipes.** Turn this on if swiping is hard
+for you. Each answer then has its own button.
 
 ---
 

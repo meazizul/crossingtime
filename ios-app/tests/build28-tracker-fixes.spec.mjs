@@ -395,7 +395,7 @@ test("27.19: the label sent to the iPhone's touch area starts with the question"
   expect(label).toContain(await page.evaluate(() => GS_PAD_LABELS.answer));
 });
 
-test("27.20: when the iPhone says VoiceOver did not finish, the replay tones wait a bounded time; when it finished, they do not", async ({ page }) => {
+test("27.20 / 31.5: whether or not the iPhone says VoiceOver finished the words, the replay goes on at once (no silent wait, build 35)", async ({ page }) => {
   await page.addInitScript(() => {
     window.__finished = false;
     window.Capacitor = {
@@ -421,8 +421,10 @@ test("27.20: when the iPhone says VoiceOver did not finish, the replay tones wai
   }), finished);
   const cut = await timeFor(false);
   const whole = await timeFor(true);
-  expect(cut).toBeGreaterThan(550);        // waited for the words
-  expect(cut).toBeLessThan(2700);          // but never long
+  // Build 35 (tracker 31.5, Cindi 5 Dec 2026): a cut word means the student
+  // touched the screen; waiting out the words left a silence of several
+  // seconds before the replay. It now goes on at once either way.
+  expect(cut).toBeLessThan(200);
   expect(whole).toBeLessThan(200);
 });
 

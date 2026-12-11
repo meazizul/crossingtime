@@ -269,7 +269,7 @@ function gsReplayProduction({ producedSec, crossingSec, style = "continuous", ma
   // allowance) and told the student. The replay must repeat that verdict,
   // never recompute it: a chime followed by a buzz for the same attempt was
   // a real bug (Cindi, 16 Oct 2026).
-  const within = typeof verdict === "boolean" ? verdict : Math.abs(producedSec - crossingSec) <= marginSec;
+  const within = typeof verdict === "boolean" ? verdict : gsWithinMargin(producedSec - crossingSec, marginSec);
   const feedbackType = within ? "acceptable" : "outside";
 
   if (style === "beep" || style === "ticks") {
@@ -347,7 +347,7 @@ function gsReplayMagnitudeA({ crossingSec, sampleSec, estimateSec, direction, ma
   ensureAudioContext();
   const t0 = startDelaySec + (intro ? gsReplayIntro() : 0);
   const trueDiff = Math.abs(sampleSec - crossingSec);
-  const within = Math.abs(estimateSec - trueDiff) <= marginSec;
+  const within = gsWithinMargin(estimateSec - trueDiff, marginSec);   // the same rule as the score (34.7)
   const feedbackType = within ? "acceptable" : "outside";
   const estimateAt = Math.max(0, direction === "shorter" ? crossingSec - estimateSec : crossingSec + estimateSec);
 
@@ -387,7 +387,7 @@ function gsReplayMagnitudeA({ crossingSec, sampleSec, estimateSec, direction, ma
 function gsReplayMagnitudeB({ estimateSec, trueDiffSec, marginSec, startDelaySec = 0.6, append = false, intro = !append }) {
   ensureAudioContext();
   const t0 = startDelaySec + (intro ? gsReplayIntro() : 0);
-  const within = Math.abs(estimateSec - trueDiffSec) <= marginSec;
+  const within = gsWithinMargin(estimateSec - trueDiffSec, marginSec);   // the same rule as the score (34.7)
   const feedbackType = within ? "acceptable" : "outside";
   playUserMarkerTone(t0);
   playUserMarkerTone(t0 + estimateSec);
@@ -441,6 +441,35 @@ function gsPadSwipesOn() {
   return gsFeature("compareSwipe") !== "off";
 }
 
+/* Tracker 34.3 and 34.15 (build 35): the need for buttons changed while a
+ * pad is open (Switch Control or TalkBack turned on, or the student's own
+ * setting). The open pad is drawn again at once, with buttons or with the
+ * swipe area, and the cursor is put on it. */
+function gsPadsRefreshMode() {
+  if (!gsOpenPads) return;
+  const swipeOn = gsPadSwipesOn();
+  const answer = document.getElementById("answerOverlay");
+  if (answer && !answer.hidden) {
+    const surface = document.getElementById("answerSurface");
+    const grid = answer.querySelector(".answer-grid");
+    if (surface) surface.hidden = !swipeOn;
+    if (grid) grid.hidden = swipeOn;
+    answer.classList.toggle("buttons-only", !swipeOn);
+    answer.classList.toggle("swipes", swipeOn);
+    if (gsTopPad() === answer) gsFocusPadStart(answer, surface, answer.querySelector(".answer-btn[data-answer='same']"));
+  }
+  const live = document.getElementById("liveOverlay");
+  if (live && !live.hidden) {
+    gsLiveRenderPad();
+    if (gsTopPad() === live) {
+      const buttons = gsLiveState.phase === "arriving" ? "#liveArrivedBtn" : "[data-live-detect='left']";
+      gsFocusPadStart(live, document.getElementById("liveSurface"), document.querySelector(buttons));
+    }
+  }
+  gsPadFitAll();
+  gsDirectTouchSync({ focus: swipeOn });
+}
+
 /* The gestures of the pad that is open, by name, for the iPhone's own touch
  * area: VoiceOver's actions rotor and Switch Control's menu list them, so
  * each answer can be chosen without drawing a swipe (27.13). */
@@ -475,10 +504,18 @@ function gsDirectTouchSupported() {
 
 const GS_PAD_LABELS = {
   answer: "Answer area. Swipe up for longer, swipe down for shorter, tap for about the same.",
-  howMuch: "How much. Tap to start, tap again to end.",
+  howMuch: "Tap to start, tap again to end.",
+  // Build 35 (tracker 31.5): one label for the whole street visit, with both
+  // steps in it. The label used to change between "swipe left or right" and
+  // "tap when it passes", and each change was read again, over the vehicle
+  // and over the replay.
+  street: "Street. Swipe left or right the moment you detect a vehicle, toward the side it is coming from. Then tap when it passes in front of you, or swipe down if it never comes.",
   streetDetect: "Street. Swipe left or right the moment you detect a vehicle, toward the side it is coming from.",
   streetArriving: "Street. Tap when the vehicle passes in front of you. Swipe down if it never comes."
 };
+
+/* The pad's short name, read on its own once the student knows the pad. */
+const GS_PAD_SHORT = { answer: "Answer area", street: "Street" };
 
 /* The hint a screen reader adds after the label. VoiceOver needs Direct Touch
  * on for CrossingTime; TalkBack passes a two-finger swipe through as one finger. */
@@ -488,14 +525,68 @@ function gsPadHint() {
   return "";
 }
 
+/*
+ * Build 35 (tracker 31.5, Cindi 6 Dec 2026): how much a pad's area says
+ * follows the verbosity setting, like a screen reader's own.
+ *   High    the full instructions and the Direct Touch hint, every time
+ *   Medium  the full instructions and the hint the first time each pad
+ *           opens in a visit to the screen, then only the pad's short name
+ *           (the default)
+ *   Low     the short name only, never the hint
+ * gsPadWords(kind) decides once, when the pad opens; the answer stays the
+ * same until the pad closes, so the label does not change under VoiceOver.
+ */
+const gsPadSeen = new Set();
+const gsPadFull = {};
+
+function gsPadVisitReset() {
+  gsPadSeen.clear();
+}
+
+function gsPadVerbosity() {
+  const level = typeof a11ySettings !== "undefined" ? a11ySettings.verbosity : "medium";
+  return ["high", "medium", "low"].includes(level) ? level : "medium";
+}
+
+function gsPadWordsDecide(kind) {
+  const level = gsPadVerbosity();
+  gsPadFull[kind] = level === "high" || (level === "medium" && !gsPadSeen.has(kind));
+  gsPadSeen.add(kind);
+}
+
+function gsPadIsFull(kind) {
+  return gsPadFull[kind] !== false;
+}
+
+/* The label for a pad's area. title: the pad's question, where it has one. */
+function gsPadLabel(kind, title = "") {
+  if (kind === "howMuch") {
+    // Tracker 34.2: the question first ("How much longer?"), as on the
+    // answer area; its short form is the question alone.
+    const name = title || "How much longer or shorter?";
+    return gsPadIsFull(kind) ? `${name} ${GS_PAD_LABELS.howMuch}` : name;
+  }
+  if (!gsPadIsFull(kind)) return GS_PAD_SHORT[kind] || GS_PAD_LABELS[kind];
+  const full = GS_PAD_LABELS[kind];
+  return title ? `${title} ${full}` : full;
+}
+
+function gsPadHintFor(kind) {
+  return gsPadIsFull(kind) ? gsPadHint() : "";
+}
+
 /* Which pad is on top, where its swipe area is, and who handles gestures. */
 function gsDirectTouchTarget() {
+  // "Read it larger" open: no touch area over it, so the panel can be read
+  // and closed, and no touch on it can count as an answer (build 35).
+  if (gsPadReadIsOpen()) return null;
   const howMuch = document.getElementById("howMuchOverlay");
   if (howMuch && !howMuch.hidden) {
     return {
       area: document.getElementById("compareFollowUpBtn"),
       handlers: () => ({ tap: gsHowMuchTap }),
-      label: GS_PAD_LABELS.howMuch
+      label: gsPadLabel("howMuch", gsHowMuchPad.title),
+      hint: gsPadHintFor("howMuch")
     };
   }
   const answer = document.getElementById("answerOverlay");
@@ -507,8 +598,9 @@ function gsDirectTouchTarget() {
       handlers: () => (gsSwipeHandlers.get(answer) || (() => ({})))(),
       // Tracker 27.19: the question first, as on the web area. VoiceOver
       // reads this label when focus lands on the iPhone's own touch area.
-      label: gsAnswerPad.title ? `${gsAnswerPad.title} ${GS_PAD_LABELS.answer}` : GS_PAD_LABELS.answer,
-      actions: GS_PAD_ACTIONS.answer
+      label: gsPadLabel("answer", gsAnswerPad.title),
+      hint: gsPadHintFor("answer"),
+      actions: gsPadActionsWithRead(GS_PAD_ACTIONS.answer)
     };
   }
   const live = document.getElementById("liveOverlay");
@@ -518,11 +610,23 @@ function gsDirectTouchTarget() {
     return {
       area: surface,
       handlers: () => (gsSwipeHandlers.get(live) || (() => ({})))(),
-      label: gsLiveState.phase === "arriving" ? GS_PAD_LABELS.streetArriving : GS_PAD_LABELS.streetDetect,
-      actions: gsLiveState.phase === "arriving" ? GS_PAD_ACTIONS.streetArriving : GS_PAD_ACTIONS.streetDetect
+      // One label for the whole visit (31.5); only the actions in the
+      // VoiceOver rotor follow the step, and changing them says nothing.
+      label: gsPadLabel("street"),
+      hint: gsPadHintFor("street"),
+      actions: gsPadActionsWithRead(gsLiveState.phase === "arriving" ? GS_PAD_ACTIONS.streetArriving : GS_PAD_ACTIONS.streetDetect)
     };
   }
   return null;
+}
+
+/* Tracker 34.14 (build 35): with large text, "Read it larger" is also one
+ * of the area's actions (VoiceOver's actions rotor, Switch Control's menu),
+ * for a student who uses large text with VoiceOver: a press and hold is not
+ * offered with a screen reader on. Choosing it never answers. */
+function gsPadActionsWithRead(actions) {
+  if (!document.body.classList.contains("large-text-layout")) return actions;
+  return [...actions, ["Read it larger", "read"]];
 }
 
 let gsDirectTouchTimer = null;
@@ -568,11 +672,11 @@ function gsDirectTouchSync({ focus = false } = {}) {
     }
     // Nothing changed since the last call: leave the area, and VoiceOver's
     // cursor, where they are. (Layout observers fire after every show.)
-    const key = `${target.area.id}|${target.label}|${Math.round(rect.left)},${Math.round(rect.top)},${Math.round(width)},${Math.round(height)}`;
+    const key = `${target.area.id}|${target.label}|${(target.actions || []).map((a) => a[1]).join(",")}|${Math.round(rect.left)},${Math.round(rect.top)},${Math.round(width)},${Math.round(height)}`;
     if (key === gsDirectTouchLast && !wantFocus) return;
     gsDirectTouchLast = key;
     GSNativePlugin.directTouchShow({
-      x: rect.left, y: rect.top, width, height, label: target.label, hint: gsPadHint(), focus: wantFocus,
+      x: rect.left, y: rect.top, width, height, label: target.label, hint: target.hint ?? gsPadHint(), focus: wantFocus,
       actions: (target.actions || []).map(([name, kind]) => ({ name, kind }))
     }).catch?.(() => {});
   }, 60);
@@ -583,9 +687,17 @@ function gsDirectTouchSync({ focus = false } = {}) {
  * VoiceOver's two-finger scrub, which does what Back does. */
 function gsDirectTouchEvent(event) {
   gsGestureLogAdd("native", event?.kind, event?.durationMs);
+  // Tracker 31.6 (build 35): a swipe or tap on the iPhone's own touch area,
+  // or an answer chosen by name, is a touch: the ten-minute timer starts
+  // again. It only heard touches on the page, which the area never passes on.
+  gsPadAwakeTouch();
   if (event?.kind === "escape") return gsPadBack();
   const target = gsDirectTouchTarget();
   if (!target) return false;
+  if (event?.kind === "read") {
+    const overlay = target.area?.closest?.(".gesture-overlay");
+    return overlay ? gsPadReadOpen(overlay) : false;
+  }
   const handlers = target.handlers() || {};
   const fn = handlers[event?.kind];
   if (typeof fn !== "function") return false;
@@ -602,8 +714,27 @@ function gsDirectTouchEvent(event) {
       return true;
     }
   }
-  fn(performance.now() - durationMs);
+  // While the gesture's handler runs, a pad it closes knows that VoiceOver's
+  // cursor is on the native area, not on a page button (gsHidePad).
+  gsDirectTouchActing = true;
+  try { fn(gsDirectTouchDownAt(event, durationMs)); } finally { gsDirectTouchActing = false; }
   return true;
+}
+
+let gsDirectTouchActing = false;
+
+/* When the finger touched down, on the page's clock. Tracker 34.9 (build
+ * 35): the iPhone sends the touch-down time on the wall clock, so the time
+ * the message takes to reach the page is not counted. An older app, or a
+ * time that cannot be right, falls back to "now minus the press". */
+function gsDirectTouchDownAt(event, durationMs) {
+  const now = performance.now();
+  const downEpochMs = Number(event?.downEpochMs);
+  if (Number.isFinite(downEpochMs) && downEpochMs > 0) {
+    const agoMs = Date.now() - downEpochMs;
+    if (agoMs >= Math.max(0, durationMs - 20) && agoMs < 5000) return now - agoMs;
+  }
+  return now - durationMs;
 }
 
 window.addEventListener("resize", () => { if (gsOpenPads > 0) gsDirectTouchSync(); });
@@ -701,9 +832,8 @@ function gsFocusPadStart(overlay, surface, fallback) {
 
 /* The web swipe area: hidden from the iPhone's screen reader (the native
  * area sits on top of it), a labelled, focusable element everywhere else. */
-function gsSurfaceAccessibility(surface, label) {
+function gsSurfaceAccessibility(surface, label, hint = gsPadHint()) {
   if (!surface) return;
-  const hint = gsPadHint();
   surface.setAttribute("aria-label", hint ? `${label} ${hint}` : label);
   if (gsDirectTouchSupported()) {
     surface.setAttribute("aria-hidden", "true");
@@ -732,14 +862,39 @@ function gsPadAwakeTouch() {
     if (typeof gsKeepAwakeFor === "function") gsKeepAwakeFor("pad", true);
   }
   clearTimeout(gsPadAwakeTimer);
-  gsPadAwakeTimer = setTimeout(() => {
-    if (!gsOpenPads) return;
-    gsPadAwakeReleased = true;
-    if (typeof gsKeepAwakeFor === "function") gsKeepAwakeFor("pad", false);
-    const message = "Nothing has been touched for ten minutes, so the screen is no longer kept on. Touch the screen to carry on.";
-    if (typeof setStatus === "function") setStatus(message, "warn");
-    if (typeof announceScreenReader === "function") announceScreenReader(message, { force: true });
-  }, GS_PAD_AWAKE_MS);
+  gsPadAwakeHeldSince = 0;
+  gsPadAwakeTimer = setTimeout(gsPadAwakeExpired, GS_PAD_AWAKE_MS);
+}
+
+/* Ten minutes with no touch. Build 35 (tracker 31.6): never said over a
+ * sound. While a vehicle, a sample or a replay is playing, the message waits
+ * until the app is quiet again; the screen stays on until then. */
+let gsPadAwakeHeldSince = 0;
+const GS_PAD_AWAKE_HOLD_MAX_MS = 2 * 60 * 1000;
+
+function gsPadAwakeExpired() {
+  if (!gsOpenPads) return;
+  // Held at most two more minutes, so a phone left with a vehicle "on its
+  // way" still stops holding the screen on (the reason for 27.42).
+  if (gsPadBusyWithSound()) {
+    if (!gsPadAwakeHeldSince) gsPadAwakeHeldSince = performance.now();
+    if (performance.now() - gsPadAwakeHeldSince < GS_PAD_AWAKE_HOLD_MAX_MS) {
+      gsPadAwakeTimer = setTimeout(gsPadAwakeExpired, 5000);
+      return;
+    }
+  }
+  gsPadAwakeHeldSince = 0;
+  gsPadAwakeReleased = true;
+  if (typeof gsKeepAwakeFor === "function") gsKeepAwakeFor("pad", false);
+  const message = "Nothing has been touched for ten minutes, so the screen is no longer kept on. Touch the screen to carry on.";
+  if (typeof setStatus === "function") setStatus(message, "warn");
+  if (typeof announceScreenReader === "function") announceScreenReader(message);
+}
+
+function gsPadBusyWithSound() {
+  if (typeof suppressSrAnnouncements !== "undefined" && suppressSrAnnouncements) return true;
+  if (["arriving", "feedback"].includes(gsLiveState?.phase)) return true;
+  return ["waiting", "playing", "replaying"].includes(gsCompareState?.phase);
 }
 
 function gsPadAwakeWatch(on) {
@@ -788,7 +943,14 @@ function gsHidePad(el, { focusTo = null } = {}) {
     const dialogOpen = [...document.querySelectorAll("dialog")].some((d) => d.open);
     if (!dialogOpen && typeof setMainContentInert === "function") setMainContentInert(false);
   }
-  if (hadFocus) {
+  // Build 35 (31.5): on iPhone, when the pad was answered on the native
+  // area and the pad underneath keeps that area (the answer pad closing over
+  // the street pad), VoiceOver's cursor is already on the area: neither the
+  // page's focus nor the cursor moves, so nothing is read over the replay
+  // that follows. Closed from a page button (Back), focus moves as before,
+  // so the cursor never drops to the top of the screen (12.27).
+  const areaStays = gsDirectTouchActing && Boolean(below) && gsNativeAreaStays(below);
+  if (hadFocus && !areaStays) {
     const opener = el.gsOpener;
     const openerUsable = opener && opener.isConnected && !opener.closest("[hidden], [inert]") && !opener.disabled;
     const next = focusTo
@@ -801,7 +963,14 @@ function gsHidePad(el, { focusTo = null } = {}) {
   el.hidden = true;
   el.inert = false;
   el.removeAttribute("aria-hidden");
-  gsDirectTouchSync({ focus: Boolean(below) });
+  if (areaStays && document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+  gsDirectTouchSync({ focus: Boolean(below) && !areaStays });
+}
+
+/* iPhone: the native touch area is up and will stay up for this pad. */
+function gsNativeAreaStays(overlay) {
+  if (!gsDirectTouchSupported() || gsDirectTouchLast === null || !overlay || overlay.hidden) return false;
+  return Boolean(overlay.querySelector(".gesture-surface:not([hidden])"));
 }
 
 /* ---------------- Back: the one way out of a pad ---------------- */
@@ -885,6 +1054,7 @@ function gsPadReadOpen(overlay) {
   panel.hidden = false;
   body.scrollTop = 0;
   title.focus({ preventScroll: true });
+  gsDirectTouchSync();   // the iPhone's touch area steps aside while it is open
   return true;
 }
 
@@ -903,6 +1073,7 @@ function gsPadReadClose() {
     // Back where the student was (27.21), or the pad's title if that has gone.
     const target = back && from.contains(back) && !back.hidden && !back.disabled ? back : from.querySelector(".gesture-title");
     target?.focus({ preventScroll: true });
+    gsDirectTouchSync({ focus: true });   // and comes back, with the cursor on it
   }
   return true;
 }
@@ -1036,7 +1207,8 @@ function gsOpenAnswerPad({ title, onAnswer, onBack = null, onSkip = null }) {
   if (grid) grid.hidden = swipeOn;
   overlay.classList.toggle("buttons-only", !swipeOn);
   overlay.classList.toggle("swipes", swipeOn);
-  gsSurfaceAccessibility(surface, `${title} ${GS_PAD_LABELS.answer}`);
+  if (overlay.hidden) gsPadWordsDecide("answer");
+  gsSurfaceAccessibility(surface, gsPadLabel("answer", title), gsPadHintFor("answer"));
   gsShowPad(overlay);
   gsPadFitAll();   // already open with a new question: fit again
   // One swipe either way from the middle answer reaches the other two.
@@ -1076,7 +1248,11 @@ function gsOpenHowMuchPad({ title, onDone, onBack = null, onSkip = null }) {
   gsHowMuchPad.onBack = onBack || onSkip;
   const titleEl = document.getElementById("howMuchTitle");
   if (titleEl) titleEl.textContent = title;
+  gsHowMuchPad.title = title;
+  gsPadWordsDecide("howMuch");
   btn.textContent = "TAP TO START";
+  // One name for both taps (31.5): a new name after the first tap was read
+  // while the student was timing the difference.
   btn.setAttribute("aria-label", `${title} Tap to start, then tap again to end.`);
   gsShowPad(overlay);
   gsFocusPadStart(overlay, null, btn);
@@ -1107,10 +1283,7 @@ function gsHowMuchTap(atMs) {
     gsHowMuchPad.start = at;
     playStudentTone();
     hapticCue("start");
-    if (btn) {
-      btn.textContent = "TAP TO END";
-      btn.setAttribute("aria-label", "Tap to end.");
-    }
+    if (btn) btn.textContent = "TAP TO END";   // shown only; the name stays (31.5)
     return;
   }
   // Tracker 27.40: a second tap a moment after the first is a double tap
@@ -1240,6 +1413,9 @@ function gsCompareSetStartEnabled(enabled, label = "Play a sample warning time")
   gsSetBusy(btn, !enabled);
   const text = btn.querySelector(".action-btn-label") || btn;
   text.textContent = label;
+  // Build 35 (tracker 31.5): the name stays the same while "Listen…" shows,
+  // so VoiceOver does not read the button again over the sample.
+  btn.setAttribute("aria-label", "Play a sample warning time");
 }
 
 function gsCompareStyle() {
@@ -1315,7 +1491,15 @@ function gsCompareBegin() {
         gsPlaySample(trial.interval, 0.05, gsCompareStyle());
         gsLater(gsCompareTimers, gsCompareAskAnswer, 0.05 + trial.interval + 0.4);
       };
-      if (typeof gsWhenAudioRunning === "function") gsWhenAudioRunning(begin);
+      // Build 35 (tracker 34.13): a clock that never starts ends the try,
+      // unrecorded, rather than scoring an answer to a sample that was cut
+      // short or never played.
+      const failed = () => {
+        if (gsCompareState.phase !== "waiting" || gsCompareState.intervalSec !== trial.interval) return;
+        gsCompareCancel();
+        gsCompareFinish("The sound could not start, so that one was not recorded. Press Play for another.", "warn");
+      };
+      if (typeof gsWhenAudioRunning === "function") gsWhenAudioRunning(begin, 1500, failed);
       else begin();
     }, delaySec);
   };
@@ -1529,7 +1713,7 @@ function gsCompareHowMuchDone(produced) {
   // "How much" is its own skill with its own adaptive lane; the judgment's
   // margin (which sets the "about the same" band) is not reused here.
   const margin = gsEffectiveMargin("compare", gsCompareState.street, true);
-  const correct = Math.abs(produced - trueDiff) <= margin;
+  const correct = gsWithinMargin(produced - trueDiff, margin);   // same allowance as the other activities (34.7)
 
   // One try is one record: the estimate joins the judgment (tracker 12.37).
   gsLogHowMuch({
@@ -1700,10 +1884,13 @@ function gsLiveRenderPad() {
         ? "Swipe left: from the left. Swipe right: from the right."
         : "Listen";
   }
-  gsSurfaceAccessibility(surface, phase === "arriving" ? GS_PAD_LABELS.streetArriving : GS_PAD_LABELS.streetDetect);
-  // A new step means a new label: VoiceOver's cursor stays on the area and
-  // reads it again.
-  if (gsLiveState.renderedPhase !== phase && gsOpenPads > 0) gsDirectTouchSync({ focus: true });
+  gsSurfaceAccessibility(surface, gsPadLabel("street"), gsPadHintFor("street"));
+  // Build 35 (tracker 31.5): a new step no longer moves VoiceOver's cursor
+  // onto the area again. Each move made VoiceOver read the area's label and
+  // the Direct Touch hint once more: after the swipe, while the student
+  // waited to tap, and over the replay. The cursor is already on the area;
+  // only the rotor's actions follow the step.
+  if (gsLiveState.renderedPhase !== phase && gsOpenPads > 0) gsDirectTouchSync();
   gsLiveState.renderedPhase = phase;
   gsPadHoldSync();
   gsPadFitAll();
@@ -1715,6 +1902,10 @@ function gsLiveRenderPad() {
 function gsLivePadFocus() {
   const overlay = document.getElementById("liveOverlay");
   if (!overlay || overlay.hidden) return;
+  // Build 35 (31.5): on iPhone the cursor is on the native area for the
+  // whole visit. Moving the page's focus between steps took VoiceOver's
+  // cursor to the pad's title, which was then read over the vehicle.
+  if (gsNativeAreaStays(overlay)) return;
   const buttons = gsLiveState.phase === "arriving" ? "#liveArrivedBtn" : "[data-live-detect='left']";
   gsFocusPadStart(overlay, document.getElementById("liveSurface"), document.querySelector(buttons));
 }
@@ -1728,6 +1919,7 @@ function gsLiveOpen() {
   }
   gsLiveState.phase = "detect";
   gsLiveState.renderedPhase = "";
+  gsPadWordsDecide("street");
   gsShowPad(document.getElementById("liveOverlay"));
   gsLiveRenderPad();
   gsLivePadFocus();
@@ -1795,6 +1987,11 @@ document.addEventListener("visibilitychange", () => {
   } else if (gsLiveState.phase === "howmuch") {
     gsLiveCancelFlow();
     gsLiveStatus("The app was hidden. Your answer was saved; the estimate was not. Ready for the next one.");
+  } else if (gsLiveState.phase === "feedback") {
+    // Tracker 34.4 (build 35): the replay, or Play it again, stops too.
+    gsLiveCancelFlow();
+    gsPlayAgainShow("live", true);
+    gsLiveStatus("The app was hidden during the replay. Your answer was saved. Ready for the next one.");
   }
   const comparePhase = gsCompareState.phase;
   if (comparePhase !== "idle") {
@@ -1816,6 +2013,13 @@ window.addEventListener("gs-audio-interrupted", () => {
   } else if (phase === "replaying") {
     gsCompareCancel();
     gsCompareFinish("The sound was interrupted during the replay. Your answer was saved. Press Play for another.");
+  }
+  // Tracker 34.4 (build 35): at the street, a replay stops too. (A vehicle
+  // being timed is a real one, not a sound of the app's, so it goes on.)
+  if (gsLiveState.phase === "feedback") {
+    gsLiveCancelFlow();
+    gsPlayAgainShow("live", true);
+    gsLiveStatus("The sound was interrupted during the replay. Your answer was saved. Ready for the next one.", "neutral", { announce: true });
   }
 });
 
@@ -1839,8 +2043,31 @@ function gsLiveDetect(direction, atMs) {
   gsLiveState.phase = "arriving";
   gsLiveConfirm("start");
   gsLiveRenderPad();
+  // Build 35 (tracker 31.5): with the swipe area nothing is said after the
+  // swipe; the confirm sound or vibration says it counted, the area's label
+  // already gave the next step, and the student can tap at once. With
+  // buttons the next step is still announced, as the buttons change.
   gsLiveStatus(`From the ${gsLiveState.direction}. Tap when it passes in front of you, or swipe down if it never comes.`, "neutral", { announce: !gsPadSwipesOn() });
   gsLivePadFocus();
+}
+
+/*
+ * Tracker 34.1 (build 35; Azizul, 10 Dec 2026): a vehicle can come while the
+ * last one is still being replayed. A swipe left or right then stops the
+ * replay (sound, vibration and screen) and times the new vehicle from that
+ * swipe. The last vehicle was recorded before its replay, so nothing is lost.
+ */
+function gsLiveDetectDuringReplay(direction, atMs) {
+  if (gsLiveState.phase !== "feedback") return;
+  gsClearTimers(gsLiveTimers);
+  gsClearHaptics();
+  if (typeof stopAllSound === "function") stopAllSound();
+  if (typeof stopVisualReplay === "function") stopVisualReplay();
+  if (typeof gsHideIntervalVisual === "function") gsHideIntervalVisual();
+  if (typeof gsStopSpeech === "function") gsStopSpeech();
+  suppressSrAnnouncements = false;
+  gsLiveState.phase = "detect";
+  gsLiveDetect(direction, atMs);
 }
 
 /*
@@ -2017,7 +2244,7 @@ function gsLiveHowMuchDone(produced) {
   const trueDiff = Math.abs(gsLiveState.warningSec - gsLiveState.crossingSec);
   const street = gsLiveStreetFor(gsLiveState.direction);
   const howMuchMargin = gsEffectiveMargin("live", street, true);
-  const correct = Math.abs(produced - trueDiff) <= howMuchMargin;
+  const correct = gsWithinMargin(produced - trueDiff, howMuchMargin);   // same allowance as the other activities (34.7)
   // One vehicle is one record: the estimate joins the judgment (tracker 12.37).
   gsLogHowMuch({
     activity: "live",
@@ -2081,7 +2308,9 @@ function gsLiveAfterVehicle({ judged, correct, magnitude = null }) {
     // Build 25 (22.8): with a screen reader, "Replay" first, the sounds after it.
     gsReplayAfterWord(
       (intro) => run(0.3, intro),
-      (doneAt) => gsLater(gsLiveTimers, () => gsLiveReady({ describe: gsLiveState.lastDescribe }), doneAt + 0.2),
+      // + the output delay (Bluetooth headphones): "Ready for the next
+      // vehicle" came while the last sound was still being heard (31.5).
+      (doneAt) => gsLater(gsLiveTimers, () => gsLiveReady({ describe: gsLiveState.lastDescribe }), doneAt + 0.2 + gsHeardDelaySec()),
       { stillWanted: () => gsLiveState.phase === "feedback" }
     );
   };
@@ -2107,7 +2336,7 @@ function gsLivePlayAgain() {
   gsBeginQuiet();
   gsReplayAfterWord(
     (intro) => fn(intro),
-    (doneAt) => gsLater(gsLiveTimers, () => gsLiveReady({ describe: gsLiveState.lastDescribe }), doneAt + 0.2),
+    (doneAt) => gsLater(gsLiveTimers, () => gsLiveReady({ describe: gsLiveState.lastDescribe }), doneAt + 0.2 + gsHeardDelaySec()),
     { stillWanted: () => gsLiveState.phase === "feedback" }
   );
 }
@@ -2307,7 +2536,11 @@ function gsComparisonInit() {
   // At the street.
   document.getElementById("liveStartBtn")?.addEventListener("click", gsLiveOpen);
   document.querySelectorAll("[data-live-detect]").forEach((btn) => {
-    btn.addEventListener("click", () => gsLiveDetect(btn.dataset.liveDetect, gsPressTime(btn)));
+    btn.addEventListener("click", () => {
+      const at = gsPressTime(btn);
+      if (gsLiveState.phase === "feedback") gsLiveDetectDuringReplay(btn.dataset.liveDetect, at);
+      else gsLiveDetect(btn.dataset.liveDetect, at);
+    });
   });
   const liveArrivedBtn = document.getElementById("liveArrivedBtn");
   liveArrivedBtn?.addEventListener("click", () => gsLiveArrived(gsPressTime(liveArrivedBtn)));
@@ -2318,6 +2551,10 @@ function gsComparisonInit() {
       if (!gsPadSwipesOn()) return {};
       if (gsLiveState.phase === "detect") {
         return { left: (at) => gsLiveDetect("left", at), right: (at) => gsLiveDetect("right", at) };
+      }
+      if (gsLiveState.phase === "feedback") {
+        // 34.1: a new vehicle during the replay.
+        return { left: (at) => gsLiveDetectDuringReplay("left", at), right: (at) => gsLiveDetectDuringReplay("right", at) };
       }
       if (gsLiveState.phase === "arriving") {
         // Tracker 27.39: a swipe up used to count as "it passed in front of

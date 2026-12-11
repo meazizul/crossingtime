@@ -61,10 +61,10 @@ test("preparation: Ready says 'Get ready' (no beep), the steady sound plays unti
   expect(log).toHaveLength(1);
   expect(log[0]).toMatchObject({ activity: "signal", street: "full", correct: true, marginSec: 0.4 });
   expect(Math.abs(log[0].userSec - 8)).toBeLessThan(0.15);
-  await expect(page.locator("#signalBtn")).toHaveAttribute("aria-disabled", "true");  // replaying: busy, never disabled (12.27)
+  await expect(page.locator("#signalBtn")).toHaveAttribute("data-gs-busy", "true");  // replaying: busy, never disabled (12.27)
   await tick(page, 12000);
   await expect(page.locator("#signalBtnLabel")).toHaveText("READY");
-  await expect(page.locator("#signalBtn")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#signalBtn")).not.toHaveAttribute("data-gs-busy", "true");
   await expect(page.locator("#signalScore")).toHaveText("Last 1: 1 within margin");
   // No verdict words: the cue and the replay carry the result (12.29).
   expect(await statusText(page, "signalStatusText")).toBe("Ready for another.");

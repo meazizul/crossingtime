@@ -90,11 +90,9 @@ test("28.10: Results in words is Full by default, with three choices and no four
   await openApp(page);
   await expect(page.locator('label[for="a11yResultsWords"]')).toHaveText("Results in words");
   await expect(page.locator("#a11yResultsWords")).toHaveValue("full");
-  await expect(page.locator("#a11yResultsWords option")).toHaveText([
-    "Full: the whole sentence for the first three tries, then the short result (default)",
-    'Short: only the short result, for example "Within the margin."',
-    "Off: no words after a try; the sounds and the vibration carry the result"
-  ]);
+  // Build 35 (tracker 34.12): short option names, so the chosen one fits in
+  // the box at large text; what each does is in the notes under it.
+  await expect(page.locator("#a11yResultsWords option")).toHaveText(["Full (default)", "Short", "Off"]);
   await expect(page.locator("#a11yDescribeSounds")).toHaveCount(0);       // the tick box is gone
   expect(await page.evaluate(() => [a11ySettings.resultsWords, gsResultsWords("practice"), gsResultsWordsNow("practice"), localStorage.getItem("om-a11y-results-words")]))
     .toEqual(["full", "full", "full", null]);
@@ -537,9 +535,9 @@ test("28.10: on each activity page the choice is the same three, and each page k
   await expect(own).toBeVisible();
   await expect(own).toHaveValue("full");
   await expect(page.locator('#screen-practice [data-results-words="practice"] option')).toHaveText([
-    "Full: the whole sentence, then the short result",
-    "Short: only the short result",
-    "Off: no words after a try"
+    "Full sentence, then short",
+    "Short result only",
+    "No words"
   ]);
   await expect(page.locator("#screen-practice .results-words-switch")).toContainText("Results in words");
   await forget(page);

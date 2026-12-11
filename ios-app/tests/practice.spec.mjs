@@ -19,7 +19,7 @@ test("practice logs a within-margin attempt, shows a score line, and unlocks set
   await expect(page.locator("#settingsTrigger")).toBeDisabled();
   await tick(page, 4000);                                // exactly the half-street time
   await page.click("#actionBtn");                       // Mark (Halfway)
-  await expect(page.locator("#actionBtn")).toHaveAttribute("aria-disabled", "true");   // busy, never disabled (12.27)
+  await expect(page.locator("#actionBtn")).toHaveAttribute("data-gs-busy", "true");   // busy, never disabled (12.27)
   await tick(page, 8000);                                // replay lead-in + replay + pad
 
   const log = await history(page);
@@ -28,7 +28,7 @@ test("practice logs a within-margin attempt, shows a score line, and unlocks set
   expect(Math.abs(log[0].userSec - 4)).toBeLessThan(0.05);
   await expect(page.locator("#practiceScore")).toHaveText("Last 1: 1 within margin");
   await expect(page.locator("#settingsTrigger")).toBeEnabled();
-  await expect(page.locator("#actionBtn")).toHaveAttribute("aria-disabled", "false");
+  await expect(page.locator("#actionBtn")).not.toHaveAttribute("data-gs-busy", "true");
   expect(errors).toEqual([]);
 });
 
@@ -96,10 +96,12 @@ test("screen-reader messages are announced synchronously and suppressed during r
   await setTimes(page);
   await page.evaluate(() => gsShowScreen("practice"));
   await page.click("#actionBtn");
-  expect(await announcer(page)).toBe("Started.");
+  // Build 35 (tracker 31.5): "Started." and "Marker recorded" are not
+  // announced; the tap tone and the vibration confirm each mark.
+  expect(await announcer(page)).toBe("");
   await tick(page, 4000);
   await page.click("#actionBtn");
-  // The last things spoken before suppression: the marker, then "Replay."
+  // The only thing said before the replay is "Replay." (Say Replay on).
   // Nothing else is announced while the tones play.
   expect(await announcer(page)).toBe("Replay.");
   await tick(page, 2500);

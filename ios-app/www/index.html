@@ -123,7 +123,9 @@
       <!-- Each activity is ONE button whose name is the title and its
            description, so VoiceOver reads "Practice my timing. Develop an
            accurate sense… Button" in one swipe. -->
-      <ul class="step-list" aria-label="Activities">
+      <!-- role="list": Safari stops calling a list without bullets a list
+           (tracker 34.10, build 35). -->
+      <ul class="step-list" role="list" aria-label="Activities">
         <li class="step-card" data-screen="practice">
           <button class="step-button" type="button" data-goto="practice">
             <span class="step-number" aria-hidden="true">1</span>
@@ -178,9 +180,9 @@
       <p class="screen-intro">Develop an accurate sense of your crossing times through practice and feedback.</p>
       <label class="results-words-switch" hidden>Results in words
         <select data-results-words="practice">
-          <option value="full">Full: the whole sentence, then the short result</option>
-          <option value="short">Short: only the short result</option>
-          <option value="off">Off: no words after a try</option>
+          <option value="full">Full sentence, then short</option>
+          <option value="short">Short result only</option>
+          <option value="off">No words</option>
         </select>
       </label>
       <p class="demo-note" hidden>Using example times. Your instructor sets your real crossing times.</p>
@@ -217,7 +219,7 @@
     <!-- role="img" + aria-label makes this one announceable unit. -->
     <section class="markers" id="markers" role="img" aria-label="Progress markers"></section>
 
-    <button class="action-btn idle" id="actionBtn" type="button">
+    <button class="action-btn idle" id="actionBtn" type="button" aria-label="Begin">
       <span class="action-btn-label">Begin</span>
       <span class="action-btn-indicator" id="actionBtnIndicator" aria-hidden="true">○</span>
       <span class="action-btn-hint" id="actionBtnHint" aria-hidden="true">Tap when you step off</span>
@@ -243,9 +245,9 @@
       <p class="screen-intro">Get ready to compare your time to various sample times. Press Ready. When the sound starts, it is like hearing a vehicle. Stop it when you think you would finish crossing. Then you hear it again: the sound, your press, and the chime or the low pulse where your crossing time ends.</p>
       <label class="results-words-switch" hidden>Results in words
         <select data-results-words="signal">
-          <option value="full">Full: the whole sentence, then the short result</option>
-          <option value="short">Short: only the short result</option>
-          <option value="off">Off: no words after a try</option>
+          <option value="full">Full sentence, then short</option>
+          <option value="short">Short result only</option>
+          <option value="off">No words</option>
         </select>
       </label>
 
@@ -291,9 +293,9 @@
       <p class="screen-intro">The app plays a sample warning time: the time from first detecting a vehicle until it passes in front of you. Is it longer, shorter, or about the same as your crossing time? After you answer, the sample plays again, with <span data-own-sound>your own sound</span> where your crossing time ends.</p>
       <label class="results-words-switch" hidden>Results in words
         <select data-results-words="compare">
-          <option value="full">Full: the whole sentence, then the short result</option>
-          <option value="short">Short: only the short result</option>
-          <option value="off">Off: no words after a try</option>
+          <option value="full">Full sentence, then short</option>
+          <option value="short">Short result only</option>
+          <option value="off">No words</option>
         </select>
       </label>
 
@@ -350,9 +352,9 @@
       <p class="screen-intro">Position yourself as directed by your O&amp;M Specialist, so you can look or listen for approaching vehicles. Swipe left or right the moment you think you detect (see or hear) a vehicle, in the direction it is coming from. Then tap when it passes in front of you. After you answer, that warning time plays again as a sound, with <span data-own-sound>your own sound</span> where your crossing time ends.</p>
       <label class="results-words-switch" hidden>Results in words
         <select data-results-words="live">
-          <option value="full">Full: the whole sentence, then the short result</option>
-          <option value="short">Short: only the short result</option>
-          <option value="off">Off: no words after a try</option>
+          <option value="full">Full sentence, then short</option>
+          <option value="short">Short result only</option>
+          <option value="off">No words</option>
         </select>
       </label>
 
@@ -395,7 +397,7 @@
           <select id="liveReplaySelect">
             <option value="always">After every vehicle</option>
             <option value="errors">Only after a wrong answer</option>
-            <option value="never">Never; just the right or wrong sound</option>
+            <option value="never">Never (right or wrong sound only)</option>
           </select>
         </div>
         <p class="field-help" data-feature-fixed="liveJudge"></p>
@@ -547,9 +549,10 @@
           <p class="setup-note">Measured and set by the O&amp;M Specialist. Time at least three crossings and use the longest.</p>
           <label for="ftTrafficSide">Vehicles drive on the</label>
           <select id="ftTrafficSide" data-feature="trafficSide">
-            <option value="right">Right side of the road (United States, Canada, most of Europe)</option>
-            <option value="left">Left side of the road (United Kingdom, Ireland, Australia, Japan, India…)</option>
+            <option value="right">Right side of the road</option>
+            <option value="left">Left side of the road</option>
           </select>
+          <p class="setup-note">Right: the United States, Canada and most of Europe. Left: for example the United Kingdom, Ireland, Australia, Japan and India.</p>
           <p class="setup-note">This decides which side is the first half. Driving on the right, traffic from the left crosses the first half; driving on the left, traffic from the right does. At the street and both comparison activities follow it.</p>
           <label for="clearTime">First half of the street, traffic from the <span data-near-side>left</span> (seconds)</label>
           <input id="clearTime" type="number" step="0.1" min="0.1" max="600" inputmode="decimal" />
@@ -656,9 +659,10 @@
           </select>
           <label for="ftLiveConfirm">Confirm a swipe or tap at the street with</label>
           <select id="ftLiveConfirm" data-feature="liveConfirm">
-            <option value="sound">A short sound and a vibration</option>
-            <option value="vibration">Vibration only, so nothing sounds while listening for traffic</option>
+            <option value="sound">Sound and vibration</option>
+            <option value="vibration">Vibration only</option>
           </select>
+          <p class="setup-note">Sound and vibration: a short sound and a vibration. Vibration only: nothing sounds while the student listens for traffic.</p>
           <label for="ftLiveReplay">Replay</label>
           <select id="ftLiveReplay" data-feature="liveReplay">
             <option value="always">After every vehicle</option>
@@ -1030,20 +1034,20 @@
           </div>
           <label for="a11yVerbosity">How much the app says (verbosity)</label>
           <select id="a11yVerbosity">
-            <option value="high">High: everything, and what is on each screen</option>
-            <option value="medium" selected>Medium: directions, results and replays (default)</option>
-            <option value="low">Low: the basics only</option>
+            <option value="high">High</option>
+            <option value="medium" selected>Medium (default)</option>
+            <option value="low">Low</option>
           </select>
-          <p class="setup-note">Like a screen reader's verbosity. High suits first-time users: each screen is also described when it opens. Low is for users who know the app: no "Replay" before replays, only the short result after a try, and screens say only their name. It applies to the app's own voice and to VoiceOver or TalkBack. Choosing a level sets the two choices below: High and Medium set the results in words to Full, Low sets them to Short. You can then change each one on its own.</p>
+          <p class="setup-note">Like a screen reader's verbosity. High: everything, and what is on each screen; it suits first-time users, and each screen is also described when it opens. Medium: directions, results and replays. Low, for users who know the app: the basics only, no "Replay" before replays, only the short result after a try, and screens say only their name. On the swipe pads, High reads the full instructions every time, with the VoiceOver hint about Direct Touch; Medium reads them the first time each pad opens on a screen, then only the pad's short name; Low reads only the short name. It applies to the app's own voice and to VoiceOver or TalkBack. Choosing a level sets the two choices below: High and Medium set the results in words to Full, Low sets them to Short. You can then change each one on its own.</p>
           <label>
             <input type="checkbox" id="a11ySayReplay" />
             Say "Replay" before each replay
           </label>
           <label for="a11yResultsWords">Results in words</label>
           <select id="a11yResultsWords">
-            <option value="full" selected>Full: the whole sentence for the first three tries, then the short result (default)</option>
-            <option value="short">Short: only the short result, for example "Within the margin."</option>
-            <option value="off">Off: no words after a try; the sounds and the vibration carry the result</option>
+            <option value="full" selected>Full (default)</option>
+            <option value="short">Short</option>
+            <option value="off">Off</option>
           </select>
           <p class="setup-note">What the app says after a try, once the sounds and the replay are over. Never a number of seconds. With VoiceOver or TalkBack on, the screen reader says the words.</p>
           <p class="setup-note">Full: you hear the whole sentence for your first three tries in an activity, and after that only the short result. The whole sentence comes back when you have been away for a few days, or after you have done another activity. An example of the whole sentence: "That was your taps, then the crossing time: within the margin."</p>
@@ -1106,7 +1110,13 @@
         <div class="setup-group">
           <h3 class="setup-heading">Screen reader</h3>
           <label><input type="checkbox" id="a11yAnnounceCues" /> Announce cues</label>
-          <p class="setup-note">Announcements pause during replay so VoiceOver does not talk over the timing tones.</p>
+          <p class="setup-note">Ticked (the default): directions, "Replay" and the results in words are given to VoiceOver or TalkBack, never over a sound you are timing or a replay. Unticked: the app gives your screen reader nothing; the sounds and the vibration still carry the result, and the app's own voice (Speak directions aloud) is not affected.</p>
+        </div>
+
+        <div class="setup-group">
+          <h3 class="setup-heading">Answering</h3>
+          <label><input type="checkbox" id="a11yPadButtons" /> Answer with buttons instead of swipes</label>
+          <p class="setup-note">The answer pads show buttons (Longer, Shorter, About the same; From the left, From the right; It passed, It never came) in place of the swipe area. For anyone who finds swiping hard. Buttons also appear by themselves when Switch Control, Switch Access, Voice Access or TalkBack is on. This choice applies whatever the instructor chose for swipes.</p>
         </div>
       </div>
     </div>

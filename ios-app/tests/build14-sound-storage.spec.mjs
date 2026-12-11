@@ -117,7 +117,7 @@ test("F1: Play it again replays the last try in Comparison practice, is never re
   await recordSounds(page);
   await again.click();
   expect(await page.evaluate(() => gsCompareState.phase)).toBe("replaying");
-  await expect(again).toHaveAttribute("aria-disabled", "true");
+  await expect(again).toHaveAttribute("data-gs-busy", "true");
   await waitUntil(page, () => gsCompareState.phase === "idle", { ms: 45000, step: 250 });
   const kinds = await page.evaluate(() => window.__sounds.map((s) => s.kind));
   expect(kinds).toContain("sample");
