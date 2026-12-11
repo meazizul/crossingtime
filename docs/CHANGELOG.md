@@ -8,7 +8,7 @@ than commit history. They are accurate to the day.
 
 ---
 
-## 2026-12-11 (build 35, not released yet) — VoiceOver stays quiet over the sounds, and the build 34 code review
+## 2026-12-11 (build 35, version 1.0.2) — VoiceOver stays quiet over the sounds, and the build 34 code review
 
 Found by Cynthia "Cindi" Lashinsky on her iPhone (tracker 31.5, 31.6, from
 5 and 6 December 2026), and by a code review of build 34 (tracker 34.1 to

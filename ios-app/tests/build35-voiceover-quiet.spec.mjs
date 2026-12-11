@@ -27,7 +27,7 @@ function nativeIos({ voiceOver = true, finished = true } = {}) {
           speak: async () => {}, stopSpeaking: async () => {},
           addListener: (name, fn) => { window.__native.listeners[name] = fn; return { remove: () => {} }; }
         },
-        App: { getInfo: async () => ({ version: "1.0.1", build: "35" }), addListener: () => {}, getLaunchUrl: async () => ({}) },
+        App: { getInfo: async () => ({ version: "1.0.2", build: "35" }), addListener: () => {}, getLaunchUrl: async () => ({}) },
         StatusBar: { setStyle: async () => {} }
       }
     };

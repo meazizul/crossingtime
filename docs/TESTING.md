@@ -234,7 +234,7 @@ Fresh install (or clear the app's data). Open the app.
       is not stopped by a code prompt
 - [ ] An install updated from an earlier build does not ask for a code either
 - [ ] A double tap on plain text never zooms the page (iPhone and Android)
-- [ ] Help, About says CrossingTime, version 1.0.1 and build 34
+- [ ] Help, About says CrossingTime, version 1.0.2 and build 35
 - [ ] Help, About says who makes the app (build 33), and under it shows two logos, each on its own white plate with space between (build 34): Stevens Institute of Technology, and Interactive Computing Lab at Stevens. Check it in every theme, with high contrast, and at the largest text size: both logos stay inside the card
 - [ ] With VoiceOver or TalkBack, each logo is read by its name ("Stevens Institute of Technology", "Interactive Computing Lab at Stevens") and as a link
 - [ ] In Help, About, the names Azizul Haque, Interactive Computing Lab and Stevens Institute of Technology are links (build 34). Each one, and each logo, opens the right website in the phone's browser, and the app is still there when you come back
