@@ -265,6 +265,19 @@ const GS_ADAPTIVE = {
 /* Activities whose attempts can move an adaptive lane. */
 const GS_ADAPTIVE_ACTIVITIES = ["practice", "signal", "compare"];
 
+/* Tracker 34.8 (build 35): Comparison practice answers are scored against
+ * the "about the same" range (k times the crossing time, 20.16), not against
+ * a margin. Its judgment lane therefore neither adapts nor is shown; only its
+ * How much lane, which is scored against a margin, does. */
+function gsLaneAdapts(activity, magnitude = false) {
+  if (!GS_ADAPTIVE_ACTIVITIES.includes(activity)) return false;
+  return !(activity === "compare" && !magnitude);
+}
+
+function gsLaneShown(key) {
+  return !String(key).startsWith("compare:");
+}
+
 function gsAdaptiveDefaults() {
   return {
     enabled: false,
@@ -333,6 +346,7 @@ function gsEffectiveMargin(activity, street, magnitude = false) {
   const ceiling = gsCeilingMargin();
   const state = gsLoadAdaptive();
   if (!state.enabled) return ceiling;
+  if (activity === "compare" && !magnitude) return ceiling;   // 34.8
   const lane = gsLane(state, activity, street, magnitude);
   // The ceiling can be edited at any time; never let a stored value exceed it.
   const margin = Number.isFinite(lane.margin) ? lane.margin : ceiling;
@@ -360,7 +374,7 @@ function gsAdaptiveStep(currentMargin, accuracy, ceiling) {
 function gsUpdateAdaptiveMargin(activity, street, magnitude = false) {
   const state = gsLoadAdaptive();
   if (!state.enabled) return;
-  if (!GS_ADAPTIVE_ACTIVITIES.includes(activity)) return;
+  if (!gsLaneAdapts(activity, magnitude)) return;   // 34.8
 
   const lane = gsLane(state, activity, street, magnitude);
 
@@ -704,7 +718,7 @@ function gsBuildReport(options = {}) {
     lines.push("");
     lines.push("Adaptive margin (experimental, current per task)");
     lines.push("-".repeat(34));
-    Object.entries(adaptive.lanes).forEach(([key, lane]) => {
+    Object.entries(adaptive.lanes).filter(([key]) => gsLaneShown(key)).forEach(([key, lane]) => {
       lines.push(`${gsLaneLabel(key)}: ${Number(lane.margin).toFixed(2)}s (set margin ${gsCeilingMargin().toFixed(2)}s)`);
     });
   }

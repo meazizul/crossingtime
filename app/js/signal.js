@@ -89,13 +89,17 @@ function gsSignalUpdateButton() {
   if (!btn || !label) return;
   btn.classList.remove("running", "stage-start", "stage-finish", "idle");
   gsSetBusy(btn, false);
+  // Build 35 (tracker 31.5): one name for the button through the whole try.
+  // Each new name was read by VoiceOver as it changed: "Wait for the sound"
+  // a second time after the app had said it, and "Replaying, dimmed" over
+  // the replay. Only what is shown changes now.
+  btn.setAttribute("aria-label", "Ready. Press, then wait for the sound.");
 
   const phase = gsSignalState.phase;
   if (phase === "ready" || phase === "waiting") {
     label.textContent = "WAIT";
     if (hint) hint.textContent = "Press only after the sound starts";
     btn.classList.add("running", "stage-start");
-    btn.setAttribute("aria-label", "Wait for the sound.");
     return;
   }
   if (phase === "timing") {
@@ -104,7 +108,6 @@ function gsSignalUpdateButton() {
       ? "Press to stop the sound when your crossing time is up"
       : "Press when your crossing time is up";
     btn.classList.add("running", "stage-finish");
-    btn.setAttribute("aria-label", "Press when your crossing time is up.");
     return;
   }
   if (phase === "replaying") {
@@ -114,13 +117,11 @@ function gsSignalUpdateButton() {
     // Busy, not disabled: the cursor stays on the button through the replay
     // (tracker 12.27).
     gsSetBusy(btn, true);
-    btn.setAttribute("aria-label", "Replaying.");
     return;
   }
   label.textContent = "READY";
   if (hint) hint.textContent = "Press, then wait for the sound";
   btn.classList.add("idle");
-  btn.setAttribute("aria-label", "Ready. Press, then wait for the sound.");
 }
 
 function gsSignalStopTone() {
@@ -217,7 +218,13 @@ function gsSignalFire(clockChecked = false) {
   // before, and a cancel is honoured by the check above.
   if (!clockChecked && typeof gsAudioRunning === "function" && !gsAudioRunning()) {
     const session = gsSignalState.session;
-    gsWhenAudioRunning(() => { if (session === gsSignalState.session) gsSignalFire(true); });
+    // Build 35 (tracker 34.13): a clock that never starts ends the try,
+    // unrecorded, instead of timing the student against a late sound.
+    gsWhenAudioRunning(() => { if (session === gsSignalState.session) gsSignalFire(true); }, 1500, () => {
+      if (session !== gsSignalState.session || gsSignalState.phase !== "waiting") return;
+      gsSignalCancel();
+      gsSignalStatus("The sound could not start, so nothing was recorded. Press Ready to try again.", "warn");
+    });
     return;
   }
   gsSignalState.phase = "timing";
@@ -261,7 +268,7 @@ function gsSignalResolve(producedSec) {
     ? (audioContext.baseLatency || 0) + (audioContext.outputLatency || 0)
     : 0;
   const measuredSec = Math.max(0, producedSec - latency);
-  const within = Math.abs(measuredSec - crossingSec) <= marginSec + 0.02;
+  const within = gsWithinMargin(measuredSec - crossingSec, marginSec);   // one rule everywhere (34.7)
 
   gsLogAttempt({
     activity: "signal",

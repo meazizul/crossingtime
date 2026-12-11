@@ -22,7 +22,7 @@ fade, and every file set to the same peak level. The start of each file is
 untouched, so a sound begins on its first sample.
 
 Build 29: the right and wrong sounds were too long to hear the "now" in
-them (Cindi Lashinsky, 22 November 2026). In `bright/right-a`,
+them (Cynthia "Cindi" Lashinsky, 22 November 2026). In `bright/right-a`,
 `bright/right-b`, `bright/wrong-a`, `bright/wrong-b`, `warm/right-a` and
 `warm/right-b` each note still starts as recorded but is held for 0.11
 seconds (the last note for 0.25), so each sound is now under half a second.

@@ -30,9 +30,9 @@ let gsCurrentScreen = "home";
  * Bump GS_APP_BUILD with CURRENT_PROJECT_VERSION (iOS), versionCode (Android)
  * and CACHE_VERSION (sw.js). In the native app the real bundle values are
  * read from the App plugin and override these. */
-const GS_APP_VERSION = "1.0.1";
-const GS_APP_BUILD = "34";
-const GS_APP_DATE = "6 December 2026";
+const GS_APP_VERSION = "1.0.2";
+const GS_APP_BUILD = "35";
+const GS_APP_DATE = "11 December 2026";
 
 async function gsRenderAbout() {
   const el = document.getElementById("aboutVersion");
@@ -150,6 +150,9 @@ function gsShowScreen(name) {
   }
   const leaving = gsCurrentScreen;
   gsCancelActivities();
+  // A new visit to a screen: each pad gives its full instructions again the
+  // first time it opens (verbosity Medium, build 35, tracker 31.5).
+  if (leaving !== name && typeof gsPadVisitReset === "function") gsPadVisitReset();
   if (leaving === "instructor" && name !== "instructor" && typeof gsInstructorLeave === "function") gsInstructorLeave();
   gsCurrentScreen = name;
 
@@ -836,6 +839,7 @@ function gsRenderProgress() {
   let adaptiveNote = "";
   if (adaptive.enabled) {
     const lanes = Object.entries(adaptive.lanes)
+      .filter(([key]) => gsLaneShown(key))   // 34.8
       .map(([key, lane]) => `<li>${gsLaneLabel(key)}: margin now <strong>${Number(lane.margin).toFixed(2)}s</strong></li>`)
       .join("");
     adaptiveNote = lanes
@@ -847,7 +851,7 @@ function gsRenderProgress() {
   const problem = typeof gsHistorySaveProblem === "function" ? gsHistorySaveProblem() : "";
   const problemNote = problem ? `<p class="setup-required-prompt" role="status">${esc(problem)}</p>` : "";
 
-  wrap.innerHTML = `${problemNote}<ul class="progress-grid" aria-label="Progress by activity">${cards}</ul>${runLabel}${adaptiveNote}`;
+  wrap.innerHTML = `${problemNote}<ul class="progress-grid" role="list" aria-label="Progress by activity">${cards}</ul>${runLabel}${adaptiveNote}`;
 }
 
 /* ============================================================
