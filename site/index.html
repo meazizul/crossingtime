@@ -183,6 +183,8 @@
     .sub { margin-top: 2rem; }
     .video { display: block; position: relative; max-width: 46rem; margin-top: 1rem; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: #000; }
     .video img { display: block; width: 100%; height: auto; }
+    .video.playing { aspect-ratio: 16 / 9; }
+    .video iframe { display: block; width: 100%; height: 100%; border: 0; }
     .video .play { position: absolute; left: 50%; top: 50%; width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; border-radius: 50%; background: rgba(0, 0, 0, 0.78); border: 3px solid #FFFFFF; display: grid; place-items: center; }
     .video .play svg { width: 2.4rem; height: 2.4rem; margin-left: 0.35rem; fill: #FFFFFF; }
     .video:hover .play, .video:focus-visible .play { background: var(--accent-strong); }
@@ -373,21 +375,21 @@
 
         <h3 class="sub" id="video">How-to video</h3>
         <p>A 12-minute walk through the whole app: how to get it, how your O&amp;M specialist sets the crossing times, and how to use each activity. With captions, and the app's own sounds.</p>
-        <a class="video" href="https://youtu.be/MHCD8YlkRAU">
-          <img src="img/video-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Watch the CrossingTime how-to video on YouTube. 12 minutes, with captions." />
+        <a class="video" id="video-player" href="https://youtu.be/MHCD8YlkRAU" data-t="0">
+          <img src="img/video-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Play the CrossingTime how-to video. 12 minutes, with captions." />
           <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span>
         </a>
-        <p class="small">Opens YouTube. Jump straight to a part:</p>
+        <p class="small">It plays here on the page. Jump straight to a part:</p>
         <ul class="chapters">
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=53"><span>0:53</span>Getting the app</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=117"><span>1:57</span>Opening it the first time</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=211"><span>3:31</span>Instructor setup: the crossing times</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=261"><span>4:21</span>1. Practice my timing</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=347"><span>5:47</span>2. Comparison preparation</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=403"><span>6:43</span>3. Comparison practice</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=506"><span>8:26</span>4. At the street</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=574"><span>9:34</span>Progress and the report</a></li>
-          <li><a href="https://youtu.be/MHCD8YlkRAU?t=610"><span>10:10</span>Accessibility and Settings</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=53" data-t="53"><span>0:53</span>Getting the app</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=117" data-t="117"><span>1:57</span>Opening it the first time</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=211" data-t="211"><span>3:31</span>Instructor setup: the crossing times</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=261" data-t="261"><span>4:21</span>1. Practice my timing</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=347" data-t="347"><span>5:47</span>2. Comparison preparation</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=403" data-t="403"><span>6:43</span>3. Comparison practice</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=506" data-t="506"><span>8:26</span>4. At the street</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=574" data-t="574"><span>9:34</span>Progress and the report</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=610" data-t="610"><span>10:10</span>Accessibility and Settings</a></li>
         </ul>
       </div>
     </section>
@@ -444,6 +446,42 @@
         btn.addEventListener("click", function () { set(!top.classList.contains("open")); });
         top.querySelector("nav").addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
         document.addEventListener("keydown", function (e) { if (e.key === "Escape" && top.classList.contains("open")) { set(false); btn.focus(); } });
+      }
+      /* The how-to video plays on this page. Nothing is loaded from YouTube
+         until someone presses play or a part; then the player (YouTube's
+         no-cookie address) replaces the picture, starting at that part.
+         Without JavaScript the links still open YouTube. */
+      var player = document.getElementById("video-player");
+      if (player) {
+        var box = player;
+        var play = function (start) {
+          var src = "https://www.youtube-nocookie.com/embed/MHCD8YlkRAU?autoplay=1&rel=0&playsinline=1&start=" + start;
+          var frame = box.querySelector("iframe");
+          if (!frame) {
+            var div = document.createElement("div");
+            div.className = "video playing";
+            div.id = "video-player";
+            frame = document.createElement("iframe");
+            frame.title = "CrossingTime how-to video";
+            frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+            frame.setAttribute("allowfullscreen", "");
+            div.appendChild(frame);
+            box.parentNode.replaceChild(div, box);
+            box = div;
+          }
+          frame.src = src;
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+          frame.focus();
+        };
+        var go = function (e) {
+          var a = e.target.closest("a[data-t]");
+          if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+          e.preventDefault();
+          play(parseInt(a.getAttribute("data-t"), 10) || 0);
+        };
+        player.addEventListener("click", go);
+        var parts = document.querySelector(".chapters");
+        if (parts) parts.addEventListener("click", go);
       }
       /* On an Android phone, the Android button comes first. */
       if (/Android/i.test(navigator.userAgent)) {
