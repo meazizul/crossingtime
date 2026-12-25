@@ -181,6 +181,14 @@
     ol.plain li { margin: 0.4rem 0; }
     .small { font-size: 0.95rem; }
     .sub { margin-top: 2rem; }
+    .video { display: block; position: relative; max-width: 46rem; margin-top: 1rem; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: #000; }
+    .video img { display: block; width: 100%; height: auto; }
+    .video .play { position: absolute; left: 50%; top: 50%; width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; border-radius: 50%; background: rgba(0, 0, 0, 0.78); border: 3px solid #FFFFFF; display: grid; place-items: center; }
+    .video .play svg { width: 2.4rem; height: 2.4rem; margin-left: 0.35rem; fill: #FFFFFF; }
+    .video:hover .play, .video:focus-visible .play { background: var(--accent-strong); }
+    .chapters { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.15rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); max-width: 46rem; }
+    .chapters a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; }
+    .chapters span { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 400; min-width: 2.8rem; }
     .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
     @media (min-width: 44rem) { .links { grid-template-columns: 1fr 1fr; } }
     @media (min-width: 62rem) { .links { grid-template-columns: repeat(3, 1fr); } }
@@ -217,6 +225,7 @@
           <li><a href="#activities">What you practice</a></li>
           <li><a href="#specialists">For O&amp;M specialists</a></li>
           <li><a href="#get">Get the app</a></li>
+          <li><a href="#video">How-to video</a></li>
           <li><a href="#guides">Guides</a></li>
         </ul>
       </nav>
@@ -239,6 +248,7 @@
             <a class="button quiet" href="app/">Open in browser</a>
           </div>
           <p class="under">Free. No account. Nothing leaves your phone.</p>
+          <p class="under"><a href="#video">Watch the how-to video</a>: getting the app, setting it up, and every activity, in 12 minutes.</p>
         </div>
         <div class="phone">
           <picture><source type="image/webp" srcset="img/screen-home-440.webp 440w, img/screen-home-720.webp 720w" sizes="(min-width: 60rem) 17rem, 14rem" /><img src="img/screen-home.jpg" width="720" height="1564" decoding="async" alt="The CrossingTime Home screen on an iPhone. A notice says the app is for use under the guidance of an Orientation and Mobility Specialist. Below it are four numbered activities: Practice my timing, Comparison preparation, Comparison practice, and At the street." /></picture>
@@ -360,6 +370,25 @@
           <li>Open <strong>Accessibility</strong>, at the top of Home, for text size, themes, speech and vibration.</li>
           <li>Your instructor enters your crossing times, in person or by sending you a link.</li>
         </ol>
+
+        <h3 class="sub" id="video">How-to video</h3>
+        <p>A 12-minute walk through the whole app: how to get it, how your O&amp;M specialist sets the crossing times, and how to use each activity. With captions, and the app's own sounds.</p>
+        <a class="video" href="https://youtu.be/MHCD8YlkRAU">
+          <img src="img/video-poster.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Watch the CrossingTime how-to video on YouTube. 12 minutes, with captions." />
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></span>
+        </a>
+        <p class="small">Opens YouTube. Jump straight to a part:</p>
+        <ul class="chapters">
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=53"><span>0:53</span>Getting the app</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=117"><span>1:57</span>Opening it the first time</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=211"><span>3:31</span>Instructor setup: the crossing times</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=261"><span>4:21</span>1. Practice my timing</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=347"><span>5:47</span>2. Comparison preparation</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=403"><span>6:43</span>3. Comparison practice</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=506"><span>8:26</span>4. At the street</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=574"><span>9:34</span>Progress and the report</a></li>
+          <li><a href="https://youtu.be/MHCD8YlkRAU?t=610"><span>10:10</span>Accessibility and Settings</a></li>
+        </ul>
       </div>
     </section>
 
@@ -368,6 +397,7 @@
         <h2 id="guides-h">Guides and help</h2>
         <p class="intro">The guides use short sentences and simple words, and are written to be read with a screen reader.</p>
         <ul class="links">
+          <li><a href="https://youtu.be/MHCD8YlkRAU"><strong>How-to video</strong><span>12 minutes on YouTube, with captions: getting the app, setting it up, and every activity.</span></a></li>
           <li><a href="https://github.com/meazizul/crossingtime/blob/main/docs/PARTICIPANT_GUIDE.md"><strong>How to use CrossingTime</strong><span>For students and anyone trying the app.</span></a></li>
           <li><a href="https://github.com/meazizul/crossingtime/blob/main/docs/INSTALL_GUIDE.md"><strong>Getting the app on your phone</strong><span>Step by step, for iPhone, Android and the browser.</span></a></li>
           <li><a href="https://github.com/meazizul/crossingtime/blob/main/docs/HOW_IT_WORKS.md"><strong>How it works</strong><span>What each part of the app does, and why.</span></a></li>
