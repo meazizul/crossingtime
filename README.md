@@ -31,6 +31,9 @@ through ongoing collaboration with her. See [`NOTICE.md`](NOTICE.md).
 button for iPhone, a button for Android and a button for the browser version.
 Send that link; it never changes.
 
+**How-to video (12 minutes, with captions):** <https://youtu.be/MHCD8YlkRAU>. It shows how to get
+the app, how the O&M specialist sets the crossing times, and each activity.
+
 Behind the buttons:
 
 - **iPhone:** the App Store, where its name is **CrossingTime Practice**:

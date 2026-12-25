@@ -6,6 +6,9 @@ page with a button for each phone: <https://crossingtime.app/>.
 Short sentences. Simple words. Written to be read with a screen reader, or read
 aloud to you. Installing takes about two minutes.
 
+Prefer to watch? A 12-minute video with captions shows how to get the app and
+set it up: <https://youtu.be/MHCD8YlkRAU>.
+
 ---
 
 ## If you have an iPhone

@@ -5,6 +5,9 @@ A guide for people who will try the app.
 This guide uses short sentences and simple words. It is written to be read with
 a screen reader, or read aloud to you.
 
+There is also a 12-minute video with captions that shows every part of the
+app: <https://youtu.be/MHCD8YlkRAU>.
+
 ---
 
 ## 1. What this app is for
